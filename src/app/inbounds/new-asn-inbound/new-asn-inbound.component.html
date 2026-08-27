@@ -1,0 +1,844 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1 mb-0">
+    <div class="col-5 row gx-1">
+      <div class="col-6 d-flex align-items-center justify-content-start">
+        <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+          <i class="bi bi-arrow-left"></i>
+        </button>
+        <h5>Nuevo Recibo (ASN)</h5>
+        <!-- <button type="button" class="btn btn-sm btn-secondary py-0 px-1 ms-2" data-bs-toggle="modal" data-bs-target="#SettingsModal"><i class="bi bi-list-check"></i></button> -->
+      </div>
+      <div class="col-6 text-center" [hidden]="NewInbounds.length<1">
+        <pagination-controls class="my-pagination" (pageChange)="pages[0] = $event" previousLabel="" nextLabel="" id="HOVO" [hidden]="Customer.Type === 'VMI'"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[1] = $event" previousLabel="" nextLabel="" id="VMI" [hidden]="Customer.Type === 'Warehouse'"></pagination-controls>
+      </div>
+    </div>
+    <div class="col-2 d-flex align-items-center justify-content-center">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <!-- <div class="col-2"></div> -->
+    <div class="col-5">
+      <form [formGroup]="NewOverageInboundForm">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="" formControlName="itemsPerPage" class="form-select form-select-sm" (change)="ChangeItemsPerPage()">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-1 py-0">
+            <label for="Date" class="form-label p-0">F. Recibo</label>
+          </span>
+          <input id="Date" type="date" formControlName="InboundDate" class="form-control form-control-sm text-center" [readOnly]="User.Role.valueOf() > 6 && User.Role.valueOf() !== 12">
+          <span class="input-group-text px-2 py-0">
+            <label for="InboundFolio" class="form-label">F° Recibo</label>
+          </span>
+          <input id="InboundFolio" type="text" formControlName="InboundFolio" class="form-control form-control-sm text-center" readonly>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!--Warwhouse-->
+  <section [hidden]="Customer.Type === 'VMI'">
+    <!--Others-->
+    <section id="NewInboundItemSection" [hidden]="!OverageItemBand">
+      <form [formGroup]="NewOverageInboundForm" (ngSubmit)="OnSubmit()">
+        <div class="row gx-1">
+          <div class="col-1">
+            <label for="Container" class="form-label">Contenedor</label>
+            <input id="Container" type="text" formControlName="Container" class="form-control form-control-sm w-100" readonly>
+          </div>
+          <div class="col-3">
+            <label for="CDN" class="form-label">N° Pedimento</label>
+            <input id="CDN" type="text" formControlName="CDN" class="form-control form-control-sm w-100">
+          </div>
+          <!-- <div class="col-1">
+            <label for="Code" class="form-label">ID</label>
+            <input id="Code" type="number" formControlName="Code" class="form-control form-control-sm w-100" (change)="GetItemFromCatalogByCode()">
+          </div> -->
+          <div class="col-1">
+            <label for="SKU" class="form-label">SKU</label>
+            <input id="SKU" type="text" formControlName="SKU" class="form-control form-control-sm w-100" (change)="GetItemFromCatalogBySKU()">
+          </div>
+          <div class="col-1">
+            <label for="EAN" class="form-label">EAN</label>
+            <input id="EAN" type="text" formControlName="EAN" class="form-control form-control-sm w-100" (change)="GetItemFromCatalogByEAN()">
+          </div>
+          <!-- <div class="col-1">
+            <label for="RAN" class="form-label">RAN</label>
+            <input id="RAN" type="text" formControlName="RAN" class="form-control form-control-sm w-100" >
+          </div> -->
+          <div class="col-2">
+            <label for="PartNumber" class="form-label">N°. Parte / Equivalente</label>
+            <div class="input-group" >
+              <span class="input-group-text m-0 p-0">
+                <button type="button" class="btn btn-sm m-0 py-0 px-2" data-bs-toggle="modal" data-bs-target="#FindPartModal" (click)="GetCatalogByCustomer(); $event.stopPropagation()">
+                  <i class="bi bi-search"></i>
+                </button>
+              </span>
+              <input id="PartNumber" type="text" formControlName="PartNumber" class="form-control form-control-sm" (change)="GetItemFromCatalogByPartNumber()">
+            </div>
+          </div>
+          <div class="col-4">
+            <label for="Description" class="form-label">Descripción</label>
+            <input id="Description" type="text" formControlName="Description" class="form-control form-control-sm w-100" readonly>
+          </div>
+          
+        </div>
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="PalletFolio" class="form-label">Folio Palet</label>
+            <!-- <input id="PalletFolio" type="text" formControlName="PalletFolio" class="form-control form-control-sm w-100" readonly> -->
+            <select name="PalletFolio" id="PalletFolio" formControlName="PalletFolio" class="form-select form-select-sm w-100">
+              <option value="New">Nueva Pallet</option>
+              @for (item of PaletsFolios; track $index) {
+                <option [value]="item">{{item}}</option>
+              }
+            </select>
+          </div>
+          <div class="col-1">
+            <label for="SNP" class="form-label">SNP</label>
+            <input id="SNP" type="number" formControlName="SNP" class="form-control form-control-sm w-100" readonly>
+          </div>
+          <div class="col-1">
+            <label for="PalletNumber" class="form-label">N° Palet</label>
+            <input id="PalletNumber" type="text" formControlName="PalletNumber" class="form-control form-control-sm w-100">
+          </div>
+          <div class="col-1">
+            <label for="Invoice" class="form-label">N°. Factura</label>
+            <input id="Invoice" type="text" formControlName="Invoice" class="form-control form-control-sm w-100" [class.is-invalid] = "NewOverageInboundForm.controls['Invoice'].invalid && NewOverageInboundForm.controls['Invoice'].touched">
+            @if (NewOverageInboundForm.controls['Invoice'].invalid && NewOverageInboundForm.controls['Invoice'].touched) {
+              <div class="invalid-feedback text-danger fst-italic">
+                Factura invalida
+              </div>
+            }
+          </div>
+          <div class="col-1">
+            <label for="Lot" class="form-label">Lote</label>
+            <input id="Lot" type="text" formControlName="Lot" class="form-control form-control-sm w-100" [class.is-invalid] = "NewOverageInboundForm.controls['Lot'].invalid && NewOverageInboundForm.controls['Lot'].touched">
+            @if (NewOverageInboundForm.controls['Lot'].invalid && NewOverageInboundForm.controls['Lot'].touched) {
+              <div class="invalid-feedback text-danger fst-italic">
+                Lote invalido
+              </div>
+            }
+          </div>
+          <div class="col-1">
+            <label for="PackingList" class="form-label">N°. Packing List</label>
+            <input id="PackingList" type="text" formControlName="PackingList" class="form-control form-control-sm w-100" [class.is-invalid] = "NewOverageInboundForm.controls['PackingList'].invalid && NewOverageInboundForm.controls['PackingList'].touched">
+            @if (NewOverageInboundForm.controls['PackingList'].invalid && NewOverageInboundForm.controls['PackingList'].touched) {
+              <div class="invalid-feedback text-danger fst-italic">
+                Packing List Invalido
+              </div>
+            }
+          </div>
+          <div class="col-1">
+            <label for="SerialNumber" class="form-label">N°. Serial</label>
+            <input id="SerialNumber" type="text" formControlName="SerialNumber" class="form-control form-control-sm w-100" [class.is-invalid] = "NewOverageInboundForm.controls['SerialNumber'].invalid && NewOverageInboundForm.controls['SerialNumber'].touched">
+            @if (NewOverageInboundForm.controls['SerialNumber'].invalid && NewOverageInboundForm.controls['SerialNumber'].touched) {
+              <div class="invalid-feedback text-danger fst-italic">
+                Número Serial Invalido
+              </div>
+            }
+          </div>
+          <div class="col-1">
+            <label for="Origin" class="form-label">Origen</label>
+            <input id="Origin" type="text" formControlName="Origin" class="form-control form-control-sm w-100">
+          </div>
+          <div class="col-1">
+            <label for="Destination" class="form-label">Destino</label>
+            <input id="Destination" type="text" formControlName="Destination" class="form-control form-control-sm w-100">
+          </div>
+          <div class="col-1">
+            <label for="ManufatureDate" class="form-label">Fecha Producción</label>
+            <input id="ManufatureDate" type="date" formControlName="ManufatureDate" class="form-control form-control-sm w-100">
+          </div>
+          <div class="col-1">
+            <label for="ExpirationDate" class="form-label">Fecha Expiración</label>
+            <input id="ExpirationDate" type="date" formControlName="ExpirationDate" class="form-control form-control-sm w-100">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-1">
+            <label for="InitWeight" class="form-label">Peso tara</label>
+            <div class="input-group">
+              <select name="" id="TareWeight" formControlName="FinalWeightUnit" class="form-select form-select-sm input-group-text py-0 pe-0 m-0">
+                <option value="kg" selected>Kg</option>
+                <option value="lb">Lb</option>
+                <option value="oz">oz</option>
+              </select>
+              <input id="InitWeight" type="number" formControlName="TareWeight" class="form-control form-control-sm" readonly>
+            </div>
+          </div>
+          <div class="col-1">
+            <label for="InitWeight" class="form-label">Peso inicial</label>
+            <div class="input-group">
+              <select name="" id="InitWeightUnit" formControlName="InitWeightUnit" class="form-select form-select-sm input-group-text py-0 pe-0 m-0">
+                <option value="kg" selected>Kg</option>
+                <option value="lb">Lb</option>
+                <option value="oz">oz</option>
+              </select>
+              <input id="InitWeight" type="number" formControlName="InitWeight" class="form-control form-control-sm" (change)="ConvertWeights()">
+            </div>
+          </div>
+          <div class="col-1">
+            <label for="FinalWeight" class="form-label">Peso final</label>
+            <div class="input-group">
+              <select name="" id="FinaleWeightUnit" formControlName="FinalWeightUnit" class="form-select form-select-sm input-group-text py-0 pe-0 m-0">
+                <option value="kg" selected>Kg</option>
+                <option value="lb">Lb</option>
+                <option value="oz">oz</option>
+              </select>
+              <input id="FinalWeight" type="text" formControlName="FinalWeight" class="form-control form-control-sm" readonly>
+            </div>
+          </div>
+          <div class="col-1">
+            <label for="PurchaseOrder" class="form-label">Orden Compra</label>
+            <input id="PurchaseOrder" type="text" formControlName="PurchaseOrder" class="form-control form-control-sm w-100" [class.is-invalid] = "NewOverageInboundForm.controls['PurchaseOrder'].invalid && NewOverageInboundForm.controls['PurchaseOrder'].touched">
+            @if (NewOverageInboundForm.controls['PurchaseOrder'].invalid && NewOverageInboundForm.controls['PurchaseOrder'].touched) {
+              <div class="invalid-feedback text-danger fst-italic">
+                Orden Compra invalida
+              </div>
+            }
+          </div>
+          <div class="col-1">
+            <label for="JOB" class="form-label">JOB</label>
+            <input id="JOB" type="text" formControlName="JOB" class="form-control form-control-sm w-100">
+          </div>
+          
+          <div class="col-1">
+            <label for="" class="form-label">Load</label>
+            <input type="text" formControlName="Load" class="form-control form-control-sm w-100">
+          </div>
+          <div class="col-2">
+            <label for="Status" class="form-label">Estatus</label>
+            <select name="" id="Status" formControlName="Status" class="form-select form-select-sm w-100">
+              <option value="" selected disabled>Selecciona una opción</option>
+              <option value="OK">Buen estado</option>
+              <option value="Minor_Damage">Daño Leve</option>
+              <option value="NG">Mal estado</option>
+            </select>
+          </div>
+          <div class="col-1">
+            <label for="BoxQuantity" class="form-label">Cajas / Paquetes</label>
+            <input id="BoxQuantity" type="number" formControlName="BoxesQuantity" class="form-control form-control-sm w-100">
+          </div>
+          <div class="col-1">
+            <label for="PartsQuantity" class="form-label">Piezas</label>
+            <input id="PartsQuantity" type="number" formControlName="PartsQuantity" class="form-control form-control-sm w-100">
+          </div>
+          <div class="col-2">
+            <label for="CustomerReference" class="form-label">Referencia Cliente</label>
+            <input id="CustomerReference" type="text" formControlName="InboundComment" class="form-control form-control-sm w-100">
+          </div>
+        </div>
+        <div class="row gx-1 my-1">
+          <div class="{{User.Area.valueOf() === 'DEVELOPMENT' ? 'col-6' : 'col-12'}}">
+            <button type="button" class="btn btn-sm btn-warning w-100" [disabled]="NewOverageInboundForm.invalid" (click)="ValidateData()">Añadir al Recibo</button>
+          </div>
+          <div class="col-6" [hidden]="User.Area.valueOf() !== 'DEVELOPMENT'">
+            <button class="btn btn-sm btn-info w-100" (click)="SkipASNInboundValidation()">Saltar Recibo</button>
+          </div>
+        </div>
+      </form>
+    </section>
+    <!--Others-->
+    <!--HOVO-->
+    <section id="ButtonsSection" [hidden]="OverageItemBand">
+      <form [formGroup]="NewInboundItemInfoConfirmation">
+        <div class="row gx-1">
+          <div class="col-1">
+            <label for="Container" class="form-label">Contenedor</label>
+            <input id="Container" type="text" formControlName="Container" class="form-control form-control-sm w-100" readonly>
+          </div>
+          <div class="col-1">
+            <label for="Invoice" class="form-label">Factura</label>
+            <input id="Invoice" type="text" formControlName="Invoice" class="form-control form-control-sm w-100" (change)="ValidateCDN()" [class.is-invalid] = "NewInboundItemInfoConfirmation.controls['Invoice'].invalid && NewInboundItemInfoConfirmation.controls['Invoice'].touched">
+            @if (NewInboundItemInfoConfirmation.controls['Invoice'].invalid && NewInboundItemInfoConfirmation.controls['Invoice'].touched) {
+            <div class="invalid-feedback text-danger fst-italic">
+              Factura invalida
+            </div>
+            }
+          </div>
+          <div class="col-1">
+            <label for="Load" class="form-label">Load</label>
+            <input id="Load" type="text" formControlName="Load" class="form-control form-control-sm w-100" (change)="ValidateCDN()">
+          </div>
+          <div class="col-3">
+            <label for="CDN" class="form-label">Pedimento</label>
+            <input id="CDN" type="text" formControlName="CDN" class="form-control form-control-sm w-100" (change)="ValidateSerial()">
+          </div>
+          <div class="col-4">
+            <label for="BrowserFilter">Número Pallet</label>
+            <div class="input-group">
+              <span class="input-group-text px-2 py-0">
+                <i class="bi bi-search"></i>
+              </span>
+              <input id="BrowserFilter" type="text" formControlName="busqueda" class="form-control form-control-sm" (change)="UpdateSerachFilter()">
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="SerialNumber" class="form-label">Serial</label>
+            <input id="SerialNumber" type="text" formControlName="SerialNumber" class="form-control form-control-sm w-100" (change)="FoundSerialNumberOnInbounds()">
+          </div>
+        </div>
+      </form>
+      <div class="row gx-1 mt-1">
+        <!-- <div class="col-6">
+          <button class="btn btn-sm btn-warning w-100" (click)="AddOverageItem()">Añadir Item</button>
+        </div> -->
+        <div class="col-12">
+          <button class="btn btn-sm btn-success w-100" (click)="EndInboundButton()">Terminar Recibo</button>
+        </div>
+      </div>
+    </section>
+    <!--HOVO-->
+    <div class="row gx-1 mt-1" [hidden]="NewInbounds.length<1">
+      <table class="table table-dark table-striped table-bordered">
+        <thead>
+          <tr class="text-center lh-1">
+            <th class="px-0 py-1" [hidden]="Customer.ShortName === 'HOVO'">Contenedor</th>
+            <th class="px-0 py-1">Load</th>
+            <th class="px-0 py-1">N° Palet</th>
+            <th class="px-0 py-1" [hidden]="Customer.ShortName !== 'RABBIT'">SKU</th>
+            <th class="px-0 py-1" [hidden]="Customer.ShortName !== 'RABBIT'">EAN</th>
+            <th class="px-0 py-1">N° Parte</th>
+            <th class="px-0 py-1">Equivalente</th>
+            <th class="px-0 py-1" [hidden]="Customer.ShortName === 'HOVO'">Descripción</th>
+            <th class="px-0 py-1">Lote</th>
+            <th class="px-0 py-1">N° Serial</th>
+            <th class="px-0 py-1" colspan="2"[hidden]="Customer.ShortName === 'HOVO'">PI</th>
+            <th class="px-0 py-1" colspan="2">PF</th>
+            <th class="px-0 py-1" [hidden]="Customer.ShortName === 'HOVO'">Exp.</th>
+            <th class="px-0 py-1" [hidden]="Customer.ShortName === 'HOVO'">SNP</th>
+            <th class="px-0 py-1" [hidden]="Customer.ShortName === 'HOVO'">Total</th>
+            <th class="px-0 py-1">Seleccionar</th>
+            <th class="px-0 py-1">Detalles</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (Inbound of NewInbounds | filter:busqueda | paginate: { id:"HOVO", itemsPerPage:itemsPerPage, currentPage: pages[0] }; track Inbound) {
+            <tr class="text-center lh-1" >
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}" [hidden]="Customer.ShortName === 'HOVO'">{{Inbound.Container}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.Load}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.UserPalletNumber}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}" [hidden]="Customer.ShortName !== 'RABBIT'">{{Inbound.SKU}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}" [hidden]="Customer.ShortName !== 'RABBIT'">{{Inbound.EAN}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.PartNumber}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.Equivalent}}</td>            
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}" [hidden]="Customer.ShortName === 'HOVO'">{{Inbound.Description}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.Lot}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.SerialNumber}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}" [hidden]="Customer.ShortName === 'HOVO'">{{Inbound.InitWeight}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}" [hidden]="Customer.ShortName === 'HOVO'">{{Inbound.InitWeightUnit}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.FinalWeight}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.FinalWeightUnit}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}" [hidden]="Customer.ShortName === 'HOVO'">{{Inbound.ExpirationDate}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}" [hidden]="Customer.ShortName === 'HOVO'">{{Inbound.SNP}}</td>
+              <td class="px-0 py-1" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}" [hidden]="Customer.ShortName === 'HOVO'">{{Inbound.TotalQuantity}}</td>
+              <td class="m-0 px-0 py-0 text-center d-flex align-items-center justify-content-center" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">
+                <div class="form-check form-switch d-flex align-items-center justify-content-center">
+                  <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault" (change)="ReceiptOneLine(Inbound)" [disabled]="NewInboundItemInfoConfirmation.invalid || Inbound.Status === 'OK'">
+                </div>
+              </td>
+              <td class="px-0 py-0">
+                <button id="Details" type="button" class="btn btn-sm btn-secondary py-0" data-bs-toggle="modal" data-bs-target="#InboundDetailModal" (click)="SelecteInboundForDetails(Inbound)">
+                  <i class="bi bi-three-dots"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <!--Warwhouse-->
+  <!--VMI -->
+  <section [hidden]="Customer.Type === 'Warehouse'">
+    <form [formGroup]="NewOverageInboundForm">
+      <div class="row gx-1">
+        <div class="col-1">
+          <label for="Container" class="form-label">Contenedor</label>
+          <input id="Container" type="text" formControlName="Container" class="form-control form-control-sm w-100" (change)="ValidateContainerIsNotEmpty()">
+        </div>
+        <div class="col-2">
+          <label for="PalletFolio" class="form-label">Folio Palet</label>
+          <input id="PalletFolio" type="text" formControlName="PalletFolio" class="form-control form-control-sm w-100" readonly>
+        </div>
+        <div class="col-2">
+          <label for="InboundComment" class="form-label">Comentario Recibo</label>
+          <input id="InboundComment" type="text" formControlName="InboundComment" placeholder="TO12356" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="SKU" class="form-label">SKU</label>
+          <input id="SKU" type="text" formControlName="SKU" class="form-control form-control-sm w-100" (change)="GetItemFromCatalogBySKU()">
+        </div>
+        <div class="col-1">
+          <label for="EAN" class="form-label">EAN</label>
+          <input id="EAN" type="text" formControlName="EAN" class="form-control form-control-sm w-100" (change)="GetItemFromCatalogByEAN()">
+        </div>
+        <div class="col-2">
+          <label for="PartNumber" class="form-label">N°. Parte / Equivalente</label>
+          <div class="input-group" >
+            <span class="input-group-text m-0 p-0">
+              <button type="button" class="btn btn-sm m-0 py-0 px-2" data-bs-toggle="modal" data-bs-target="#FindPartModal" (click)="GetCatalogByCustomer(); $event.stopPropagation()" [disabled]="NewOverageInboundForm.controls.PartNumber.disabled">
+                <i class="bi bi-search"></i>
+              </button>
+            </span>
+            <input id="PartNumber" type="text" formControlName="PartNumber" class="form-control form-control-sm" (change)="GetItemFromCatalogByPartNumber()">
+          </div>
+        </div>
+        <div class="col-3">
+          <label for="Description" class="form-label">Descripción</label>
+          <input id="Description" type="text" formControlName="Description" class="form-control form-control-sm w-100" readonly>
+        </div>
+      </div>
+      <div class="row gx-1">
+        <div class="col-1">
+          <label for="PalletNumber" class="form-label">N° Palet</label>
+          <input id="PalletNumber" type="text" formControlName="PalletNumber" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="Invoice" class="form-label">N°. Factura</label>
+          <input id="Invoice" type="text" formControlName="Invoice" class="form-control form-control-sm w-100" [class.is-invalid] = "NewOverageInboundForm.controls['Invoice'].invalid && NewOverageInboundForm.controls['Invoice'].touched">
+          @if (NewOverageInboundForm.controls['Invoice'].invalid && NewOverageInboundForm.controls['Invoice'].touched) {
+            <div class="invalid-feedback text-danger fst-italic">
+              Factura invalida
+            </div>
+          }
+        </div>
+        <div class="col-1">
+          <label for="Lot" class="form-label">Lote</label>
+          <input id="Lot" type="text" formControlName="Lot" class="form-control form-control-sm w-100" [class.is-invalid] = "NewOverageInboundForm.controls['Lot'].invalid && NewOverageInboundForm.controls['Lot'].touched">
+          @if (NewOverageInboundForm.controls['Lot'].invalid && NewOverageInboundForm.controls['Lot'].touched) {
+            <div class="invalid-feedback text-danger fst-italic">
+              Lote invalido
+            </div>
+          }
+        </div>
+        <div class="col-1">
+          <label for="PackingList" class="form-label">N°. Packing List</label>
+          <input id="PackingList" type="text" formControlName="PackingList" class="form-control form-control-sm w-100" [class.is-invalid] = "NewOverageInboundForm.controls['PackingList'].invalid && NewOverageInboundForm.controls['PackingList'].touched">
+          @if (NewOverageInboundForm.controls['PackingList'].invalid && NewOverageInboundForm.controls['PackingList'].touched) {
+            <div class="invalid-feedback text-danger fst-italic">
+              Packing List Invalido
+            </div>
+          }
+        </div>
+        <div class="col-1">
+          <label for="SerialNumber" class="form-label">N°. Serial</label>
+          <input id="SerialNumber" type="text" formControlName="SerialNumber" class="form-control form-control-sm w-100" [class.is-invalid] = "NewOverageInboundForm.controls['SerialNumber'].invalid && NewOverageInboundForm.controls['SerialNumber'].touched">
+          @if (NewOverageInboundForm.controls['SerialNumber'].invalid && NewOverageInboundForm.controls['SerialNumber'].touched) {
+            <div class="invalid-feedback text-danger fst-italic">
+              Número Serial Invalido
+            </div>
+          }
+        </div>
+        <div class="col-1">
+          <label for="Origin" class="form-label">Origen</label>
+          <input id="Origin" type="text" formControlName="Origin" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="Destination" class="form-label">Destino</label>
+          <input id="Destination" type="text" formControlName="Destination" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="InitWeight" class="form-label">Peso Bruto</label>
+          <div class="input-group">
+            <select name="" id="InitWeightUnit" formControlName="InitWeightUnit" class="form-select form-select-sm input-group-text py-0 pe-0 m-0">
+              <option value="kg" selected>Kg</option>
+              <option value="lb">Lb</option>
+              <option value="oz">oz</option>
+            </select>
+            <input id="InitWeight" type="number" formControlName="InitWeight" class="form-control form-control-sm" (change)="ConvertWeights()">
+          </div>
+        </div>
+        <div class="col-1">
+          <label for="InitWeight" class="form-label">Peso Tara</label>
+          <div class="input-group">
+            <input id="InitWeight" type="number" formControlName="TareWeight" class="form-control form-control-sm" readonly>
+            <span class="input-group-text px-2 py-0">
+              {{NewOverageInboundForm.value.FinalWeightUnit}}
+            </span>
+          </div>
+        </div>
+        <div class="col-1">
+          <label for="FinalWeight" class="form-label">Peso Neto</label>
+          <div class="input-group">
+            <select name="" id="FinaleWeightUnit" formControlName="FinalWeightUnit" class="form-select form-select-sm input-group-text py-0 pe-0 m-0">
+              <option value="kg" selected>Kg</option>
+              <option value="lb">Lb</option>
+              <option value="oz">oz</option>
+            </select>
+            <input id="FinalWeight" type="text" formControlName="FinalWeight" class="form-control form-control-sm" readonly>
+          </div>
+        </div>
+        <div class="col-1">
+          <label for="ManufatureDate" class="form-label">Fecha Prod.</label>
+          <input id="ManufatureDate" type="date" formControlName="ManufatureDate" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="ExpirationDate" class="form-label">Fecha Exp.</label>
+          <input id="ExpirationDate" type="date" formControlName="ExpirationDate" class="form-control form-control-sm w-100">
+        </div>
+      </div>
+      <div class="row gx-1">
+        <div class="col-1">
+          <label for="PurchaseOrder" class="form-label">Orden Compra</label>
+          <input id="PurchaseOrder" type="text" formControlName="PurchaseOrder" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="JOB" class="form-label">JOB</label>
+          <input id="JOB" type="text" formControlName="JOB" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-2">
+          <label for="CDN" class="form-label">N° Pedimento</label>
+          <input id="CDN" type="text" formControlName="CDN" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-2">
+          <label for="ItemComment" class="form-labrl">Comentario Item</label>
+          <input id="ItemComment" type="text" formControlName="ItemComment" class="form-control form-control-sm w-100" readonly>
+        </div>
+        <div class="col-2">
+          <label for="Status" class="form-label">Estatus</label>
+          <select name="" id="Status" formControlName="Status" class="form-select form-select-sm w-100">
+            <option value="" selected disabled>Selecciona una opción</option>
+            <option value="OK">Buen estado</option>
+            <option value="Minor_Damage">Daño Leve</option>
+            <option value="NG">Mal estado</option>
+          </select>
+        </div>
+        <div class="col-1">
+          <label for="SNP" class="form-label">SNP</label>
+          <input id="SNP" type="number" formControlName="SNP" class="form-control form-control-sm w-100" readonly>
+        </div>
+        <div class="col-1">
+          <label for="BoxQuantity" class="form-label">Cajas / Paquetes</label>
+          <input id="BoxQuantity" type="number" formControlName="BoxesQuantity" class="form-control form-control-sm w-100" (change)="UpdateTotalParts()">
+        </div>
+        <div class="col-1">
+          <label for="PartsQuantity" class="form-label">Piezas</label>
+          <input id="PartsQuantity" type="number" formControlName="PartsQuantity" class="form-control form-control-sm w-100" (change)="UpdateTotalParts()">
+        </div>
+        <div class="col-1">
+          <label for="TotalQuantity" class="form-label">Total</label>
+          <input id="TotalQuantity" type="number" formControlName="TotalQuantity" class="form-control form-control-sm w-100" readonly>
+        </div>
+      </div>
+      <div class="row gx-1 mt-1">
+        <div class="col-3">
+          <button class="btn btn-sm btn-warning w-100" [disabled]="NewOverageInboundForm.invalid || RemainingPieces<1" (click)="AddContent()"><i class="bi bi-node-plus-fill"></i> Agregar</button>
+        </div>
+        <div class="col-3">
+          <button class="btn btn-sm btn-primary w-100" [disabled]="NewInbounds.length<1" (click)="AddNewPallet()"><i class="bi bi-plus-square-fill"></i> Nueva Pallet</button>
+        </div>
+        <div class="col-3">
+          <button class="btn btn-sm btn-success w-100" [disabled]="NewInbounds.length<1" (click)="EndInboundButton()"><i class="bi bi-bookmark-check-fill"></i> Terminar Recibo</button>
+        </div>
+        <div class="col-3">
+          <div class="input-group">
+            <span class="input-group-text px-2 py-0">
+              <label for="" class="form-label">Piezas Restantes</label>
+            </span>
+            <input type="text" class="form-control form-control-sm" [value]="RemainingPieces | number" readonly>
+          </div>
+        </div>
+      </div>
+    </form>
+    <div class="row gx-1 mt-1" [hidden]="NewInbounds.length<1">
+      <table class="table table-dark table-striped table-bordered">
+        <thead>
+          <tr class="text-center lh-1">
+            <th class="px-0 py-1">Fecha</th>
+            <th class="px-0 py-1">Contenedor</th>
+            <th class="px-0 py-1">N° Palet</th>
+            <th class="px-0 py-1">Folio Palet</th>
+            <th class="px-0 py-1">SKU</th>
+            <th class="px-0 py-1">EAN</th>
+            <th class="px-0 py-1">N° Parte</th>
+            <th class="px-0 py-1">RAN</th>
+            <th class="px-0 py-1">Descripción</th>
+            <th class="px-0 py-1">Expiración</th>
+            <th class="px-0 py-1">SNP</th>
+            <th class="px-0 py-1">Total</th>
+            <th class="px-0 py-1">Detalles</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (Inbound of NewInbounds | paginate: { id:"VMI", itemsPerPage:itemsPerPage, currentPage: pages[1] }; track Inbound) {
+            <tr class="text-center lh-1">
+              <td class="px-0 py-2" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{FormatStringDate(Inbound.InboundDate.valueOf())}}</td>
+              <td class="px-0 py-2" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.Container}}</td>
+              <td class="px-0 py-2" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.UserPalletNumber}}</td>
+              <td class="px-0 py-2" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.PalletFolio}}</td>
+              <td class="px-0 py-2" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.SKU}}</td>
+              <td class="px-0 py-2" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.EAN}}</td>
+              <td class="px-0 py-2" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.PartNumber}}</td>
+              <td class="px-0 py-2" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.RAN}}</td>
+              <td class="px-0 py-2" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.Description}}</td>
+              <td class="px-0 py-2" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{FormatStringDate(Inbound.ExpirationDate.valueOf())}}</td>
+              <td class="px-0 py-2" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.SNP}}</td>
+              <td class="px-0 py-2" [ngStyle]="{'color':RowBackgroundColor(Inbound.Status)}">{{Inbound.TotalQuantity.valueOf()| number}}</td>
+              <td class="px-0 py-1 m-0">
+                <button id="Select" type="button" class="btn btn-sm btn-secondary m-0 py-0" data-bs-toggle="modal" data-bs-target="#InboundDetailModal" (click)="SelecteInboundForDetails(Inbound)">
+                  <i class="bi bi-three-dots"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <!--VMI -->
+  <div class="row gx-1 mt-1">
+    <!-- @for (item of items; track $index) {} -->
+  </div>
+</div>
+
+<!-- Find Part Modal -->
+<div class="modal fade" id="FindPartModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header py-1">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Buscar Item</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-6">
+            <div class="input-group">
+              <span class="input-group-text  m-0 px-1 py-0">
+                <label for="Search" class="form-label">Buscador</label>
+              </span>
+              <input id="Search" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+            </div>
+          </div>
+          <div class="col-6 text-center">
+            <pagination-controls class="my-pagination" (pageChange)="pages[2] = $event" previousLabel="" nextLabel="" id="MaterialsOrProductsModal"></pagination-controls>
+          </div>
+        </div>
+        <div class="row gx-1 mt-1">
+          <div class="col-12">
+            <table class="table table-dark table-striped table-bordered">
+              <thead>
+                <tr id="header" class="text-center lh-1">
+                  <th class="px-0 py-1">ID</th>
+                  <th class="px-0 py-1">SKU</th>
+                  <th class="px-0 py-1">EAN</th>
+                  <th class="px-0 py-1">N°. Parte</th>
+                  <th class="px-0 py-1">Equivalente</th>
+                  <th class="px-0 py-1">Descripción</th>
+                  <th class="px-0 py-1">SNP</th>
+                  <th class="px-0 py-1">Seleccionar</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (Ite of Items | filter:busqueda | paginate: { id:'MaterialsOrProductsModal',itemsPerPage:10, currentPage: pages[2] }; track Ite) {
+                  <tr class="text-center lh-1">
+                    <td class="px-0">{{Ite.Code}}</td>
+                    <td class="px-0">{{Ite.SKU}}</td>
+                    <td class="px-0">{{Ite.EAN}}</td>
+                    <td class="px-0">{{Ite.PartNumber}}</td>
+                    <td class="px-0">{{Ite.Equivalent}}</td>
+                    <td id="header" class="px-0">{{Ite.Description}}</td>
+                    <td class="px-0">{{Ite.SNP}}</td>
+                    <td class="px-0">
+                      <button id="Details" class="btn btn-sm btn-secondary m-0 py-0" data-bs-dismiss="modal" (click)="AddValidatorsToForm(Ite)">
+                        <i class="bi bi-check2-circle"></i>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer py-1">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Settings Modal -->
+<!-- <div class="modal fade" id="SettingsModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Plan de Recibo (ASN)</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-12">
+            <table class="table table-dark table-striped table-bordered">
+              <thead>
+                <tr class="text-center lh-1">
+                  <th class="px-0 py-1">ETA</th>
+                  <th class="px-0 py-1">ID</th>
+                  <th class="px-0 py-1">N° Parte</th>
+                  <th class="px-0 py-1">Equivalente</th>
+                  <th class="px-0 py-1">SNP</th>
+                  <th class="px-0 py-1">Cant. Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (Detail of ReceiptPlanDetails | filter:busqueda | paginate:{itemsPerPage:itemsPerPage,currentPage:pages}; track Detail){
+                  <tr class="text-center lh-1">
+                    <td class="px-0">{{Detail.ScheduledReceiptDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                    <td class="px-0">{{Detail.ItemCode}}</td>
+                    <td class="px-0">{{Detail.PartNumber}}</td>
+                    <td class="px-0">{{Detail.Equivalent}}</td>
+                    <td class="px-0">{{Detail.SNP}}</td>
+                    <td class="px-0">{{Detail.Quantity}}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal">Actualizar</button>
+      </div>
+    </div>
+  </div>
+</div> -->
+
+<!-- Inbound Details Modal -->
+<div class="modal fade" id="InboundDetailModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Detalles del Recibo {{OneInbound.InboundFolio}} el {{FormatStringDate(OneInbound.InboundDate.toString())}}</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="ContainerM" class="form-label">Contenedor</label>
+            <input id="ContainerM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.Container">
+          </div>
+          <div class="col-2">
+            <label for="PalletNumberM" class="form-label">N°. Palet</label>
+            <input id="PalletNumberM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.UserPalletNumber">
+          </div>
+          <div class="col-2">
+            <label for="PalletFolioM" class="form-label">Folio Palet</label>
+            <input id="PalletFolioM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.PalletFolio">
+          </div>
+          <div class="col-2">
+            <label for="ItemCodeM" class="form-label">ID</label>
+            <input id="ItemCodeM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.ItemCode">
+          </div>
+          <div class="col-2">
+            <label for="SKUM" class="form-label">SKU</label>
+            <input id="SKUM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.SKU">
+          </div>
+          <div class="col-2">
+            <label for="EANM" class="form-label">EAN</label>
+            <input id="EANM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.EAN">
+          </div>
+        </div>
+        <div class="row gx-1 mt-1">
+          <div class="col-2">
+            <label for="PartNumberM" class="form-label">N° Parte</label>
+            <input id="PartNumberM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.PartNumber">
+          </div>
+          <div class="col-2">
+            <label for="RANM" class="form-label">RAN</label>
+            <input id="RANM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.RAN">
+          </div>
+          <div class="col-3">
+            <label for="DescriptionM " class="form-label">Descripción</label>
+            <input id="DescriptionM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.Description">
+          </div>
+          <div class="col-1">
+            <label for="SNPM" class="form-label">SNP</label>
+            <input id="SNPM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.SNP">
+          </div>
+          <div class="col-1">
+            <label for="Total" class="form-label">Total</label>
+            <input id="Total" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.TotalQuantity">
+          </div>
+          <div class="col-1">
+            <label for="IMMEXM" class="form-label">IMMEX</label>
+            <input id="IMMEXM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.IMMEX ? 'ACTIVO':'INACTIVO'">
+          </div>
+          <div class="col-2">
+            <label for="InvoiceM" class="form-label">Factura</label>
+            <input id="InvoiceM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.Invoice">
+          </div>
+        </div>
+        <div class="row gx-1 mt-1">
+          <div class="col-2">
+            <label for="LotM" class="form-label">Lote</label>
+            <input id="LotM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.Lot">
+          </div>
+          <div class="col-2">
+            <label for="PackingListM" class="form-label">Packing List</label>
+            <input id="PackingListM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.PackingList">
+          </div>
+          <div class="col-2">
+            <label for="SerialNumberM" class="form-label">N° Serial</label>
+            <input id="SerialNumberM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.SerialNumber">
+          </div>
+          <div class="col-2">
+            <label for="OriginM" class="form-label">Origen</label>
+            <input id="OriginM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.Origin">
+          </div>
+          <div class="col-2">
+            <label for="DestinationM" class="form-label">Destino</label>
+            <input id="DestinationM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.Destination">
+          </div>
+
+          <div class="col-2">
+            <label for="PurchaseOrderM" class="form-label">Orden de Compra</label>
+            <input id="PurchaseOrderM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.PurchaseOrder">
+          </div>
+        </div>
+        <div class="row gx-1 mt-1">
+          <div class="col-2">
+            <label for="InitWeightM" class="form-label">Peso Inicial</label>
+            <input id="InitWeightM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.InitWeight.valueOf() +' '+ OneInbound.InitWeightUnit.valueOf()">
+          </div>
+          <div class="col-1">
+            <label for="TareWeight" class="form-label">Tara</label>
+            <input id="TareWeight" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.TareWeight + ' '+OneInbound.FinalWeightUnit.valueOf()">
+          </div>
+          <div class="col-2">
+            <label for="FinalWeight" class="form-label">Peso Final</label>
+            <input id="FinalWeight" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.FinalWeight.valueOf() +' '+ OneInbound.FinalWeightUnit.valueOf()">
+          </div>
+          <div class="col-2">
+            <label for="ExpirationDateM" class="form-label">Fecha Exp.</label>
+            <input id="ExpirationDateM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.ExpirationDate">
+          </div>
+          <div class="col-2">
+            <label for="ManufactureDate" class="form-label">Fecha Prod.</label>
+            <input id="ManufactureDate" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.ManufatureDate">
+          </div>
+          <div class="col-1">
+            <label for="StatusM" class="form-label">Estatus</label>
+            <input id="StatusM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.Status">
+          </div>
+          <div class="col-2">
+            <label for="CustomerReferenceM" class="form-label">Referencia de Cliente</label>
+            <input id="CustomerReferenceM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInbound.InboundComment">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

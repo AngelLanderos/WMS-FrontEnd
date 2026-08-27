@@ -1,0 +1,39 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Detalles de Recibo</h5>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel=""></pagination-controls>
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p>edit-inbounds works!</p>

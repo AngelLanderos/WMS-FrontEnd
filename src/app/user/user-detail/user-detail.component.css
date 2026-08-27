@@ -1,0 +1,9 @@
+*:not(button){
+  color: whitesmoke;
+}
+
+label{
+  padding: 0;
+  margin: 0;
+  font-size: smaller;
+}

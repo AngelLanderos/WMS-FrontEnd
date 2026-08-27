@@ -1,0 +1,85 @@
+*:not(button){
+  color: whitesmoke;
+}
+
+h6{
+  text-align: center;
+}
+
+#header{
+  font-size: small;
+}
+
+label{
+  padding: 0;
+  margin: 0;
+  font-size: smaller;
+}
+
+.Des{
+  font-size: x-small;
+}
+
+input{
+  text-align: center;
+}
+
+#GoBack{
+  background-color: #334155;
+  color: #E5E7EB;
+  border-color: #475569;
+}
+
+#GoBack:hover{
+  background-color: #3F4E6B;
+}
+
+#GoBack:active{
+  background-color: #2B364F;
+}
+
+#ExportToExcel{
+  background-color: #166534;
+  color: #F9FAFB;
+  border-color: #15803D;
+}
+
+#ExportToExcel:hover{
+  background-color: #1F7A3E;
+}
+
+#ExportToExcel:active{
+  background-color: #14532D;
+}
+
+.my-pagination::ng-deep .ngx-pagination .current {
+  background-color: #2563EB;
+  color: #F9FAFB;
+  border-color: rgba(59, 130, 246, 0.4);
+  border-radius: 20%;
+}
+
+.my-pagination::ng-deep .ngx-pagination {
+  margin-bottom: 0;
+  padding: 0;
+  font-size: smaller;
+}
+
+.my-pagination::ng-deep .ngx-pagination :hover{
+  background-color: #3F4E6B;
+  border-radius: 20%;
+}
+
+.scroll-container {
+  overflow-x: auto; /* Adds a horizontal scrollbar if content exceeds container width */
+  overflow-y: hidden; /* Hides the vertical scrollbar */
+  white-space: nowrap; /* Prevents inner content from wrapping to a new line */
+  /* Optional: set a specific width or max-width for the container if needed */
+  width: 100%;
+}
+
+tr:hover{
+  text-decoration: underline;
+  text-decoration-color: #0D6EFD;
+  text-decoration-thickness: 0.15rem;
+}

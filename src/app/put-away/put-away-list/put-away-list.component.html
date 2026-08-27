@@ -1,0 +1,249 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Modulación</h5>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <!--  <pagination-controls class="my-pagination" (pageChange)="pages[0] = $event" previousLabel="" nextLabel="" id="Container" [hidden]="FilterOption !== '2'"></pagination-controls> -->
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel="" id="Material"></pagination-controls>
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="InboundFilter" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <div class="col-12">
+      <button id="Select" class="btn btn-sm btn-secondary w-100" (click)="PutAwayAll()">Modular Todo</button>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <div class="col-12">
+      <table class="table table-dark table-striped table-bordered">
+        <thead>
+          <tr class="text-center lh-1">
+            <th class="px-0 py-1">Contenedor</th>
+            <th class="px-0 py-1">Load</th>
+            <th class="px-0 py-1">Factura</th>
+            <th [hidden]="Customer.ShortName !== 'RABBIT'" class="px-0 py-1">SKU</th>
+            <th [hidden]="Customer.ShortName !== 'RABBIT'" class="px-0 py-1">EAN</th>
+            <th class="px-0 py-1">Descripción</th>
+            <th class="px-0 py-1">N° Pallet</th>
+            <th class="px-0 py-1">N° Parte</th>
+            <th class="px-0 py-1">Exp.</th>
+            <th class="px-0 py-1">Serial</th>
+            <th class="px-0 py-1">Lote</th>
+            <th class="px-0 py-1">SNP</th>
+            <th class="px-0 py-1">Stock</th>
+            <th class="px-0 py-1">Peso Net.</th>
+            <th class="px-0 py-1">Modular</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (Inventory of InventoryToPutAway | filter:busqueda | paginate: {id:"Material", itemsPerPage:itemsPerPage, currentPage: pages}; track Inventory) {
+            <tr class="text-center lh-1">
+              <td class="px-0 py-2">{{(Inventory.Container === "" || Inventory.Container === null || Inventory.Container === undefined) ? "N/A" : Inventory.Container}}</td>
+              <td class="px-0 py-2">{{Inventory.Load}}</td>
+              <td class="px-0 py-2">{{Inventory.Invoice}}</td>
+              <td [hidden]="Customer.ShortName !== 'RABBIT'" class="px-0 py-2">{{Inventory.SKU}}</td>
+              <td [hidden]="Customer.ShortName !== 'RABBIT'" class="px-0 py-2">{{Inventory.EAN}}</td>
+              <td class="px-0 py-2">{{Inventory.Description}}</td>
+              <td class="px-0 py-2">{{(Inventory.UserPalletNumber === "" || Inventory.UserPalletNumber === null || Inventory.UserPalletNumber === undefined) ? "N/A" : Inventory.UserPalletNumber}}</td>
+              <td class="px-0 py-2">{{Inventory.PartNumber}}</td>
+              <td class="px-0 py-2">{{Inventory.ExpirationDate === null ? "N/A" : Inventory.ExpirationDate | date : "dd/MM/yy":"UTC"}}</td>
+              <td class="px-0 py-2">{{Inventory.SerialNumber}}</td>
+              <td class="px-0 py-2">{{Inventory.Lot}}</td>
+              <td class="px-0 py-2">{{Inventory.SNP}}</td>
+              <td class="px-0 py-2">{{Inventory.Stock}}</td>
+              <td class="px-0 py-2">{{Inventory.FinalWeight === 0 ? "N/A" : Inventory.FinalWeight}}</td>
+              <td class="px-0 py-1">
+                <button id="Select" class="btn btn-sm btn-secondary m-0 py-0" data-bs-toggle="modal" data-bs-target="#PutAwayInventoryModal" (click)="SetOneInventoryItem(Inventory)">
+                  <i class="bi bi-bullseye"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- Put Away Inventory Modal -->
+<div class="modal fade" id="PutAwayInventoryModal" data-bs-backdrop="static" data-bs-theme="dark" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Seleccionar Ubicación</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="Container" class="form-label">Contenedor</label>
+            <input id="Container" type="text" class="form-control form-control-sm w-100" [value]="OneInventoryItem.Container" readonly>
+          </div>
+          <div class="col-1">
+            <label for="SKU" class="form-label">SKU</label>
+            <input id="SKU" type="text" class="form-control form-control-sm w-100" [value]="OneInventoryItem.SKU" readonly>
+          </div>
+          <div class="col-2">
+            <label for="EAN" class="form-label">EAN</label>
+            <input id="EAN" type="text" class="form-control form-control-sm w-100" [value]="OneInventoryItem.EAN" readonly>
+          </div>
+          <div class="col-5">
+            <label for="Description" class="form-label">Descripción</label>
+            <input id="Description" type="text" class="form-control form-control-sm w-100" [value]="OneInventoryItem.Description" readonly>
+          </div>
+          <div class="col-2">
+            <label for="SeraialNumber" class="form-label">N° Serial</label>
+            <input id="SeraialNumber" type="text" class="form-control form-control-sm w-100" [value]="OneInventoryItem.SerialNumber">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="UserPalletNumber" class="form-label">N° Pallet</label>
+            <input id="UserPalletNumber" type="text" class="form-control form-control-sm w-100" [value]="OneInventoryItem.UserPalletNumber">
+          </div>
+          <div class="col-2">
+            <label for="Load" class="form-label">Load</label>
+            <input id="Load" type="text" class="form-control form-control-sm w-100" [value]="OneInventoryItem.Load">
+          </div>
+          <div class="col-2">
+            <label for="Invoice" class="form-label">Factura</label>
+            <input id="Invoice" type="text" class="form-control form-control-sm w-100" [value]="OneInventoryItem.Invoice">
+          </div>
+          <div class="col-2">
+            <label for="PartNumber" class="form-label">N° Parte</label>
+            <input id="PartNumber" type="text" class="form-control form-control-sm w-100" [value]="OneInventoryItem.PartNumber">
+          </div>
+          <div class="col-1">
+            <label for="Stock" class="form-label">Stock</label>
+            <input id="Stock" type="text" class="form-control form-control-sm w-100" [value]="OneInventoryItem.Stock" readonly>
+          </div>
+          <div class="col-1">
+            <label for="PutAwayQuantity" class="form-label">Can. a Ubicar</label>
+            <input id="PutAwayQuantity" type="number" [max]="OneInventoryItem.Stock" min="1" class="form-control form-control-sm w-100" [value]="OneInventoryItem.Stock === 1 ? 1: ''" [disabled]="OneInventoryItem.Stock === 1 ? true : false" #PutAwayQuantity>
+          </div>
+          <div class="col-2">
+            <label for="Location" class="form-label">Ubicación</label>
+            <div class="input-group">
+              <span class="input-group-text px-1 py-0">
+                <button type="button" class="btn btn-sm m-0 py-0 px-2" data-bs-target="#exampleModalToggle2" data-bs-toggle="modal">
+                  <i class="bi bi-search"></i>
+                </button>
+              </span>
+              <input id="Location" type="text" class="form-control form-control-sm" [value]="NewLocation" readonly>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal" (click)="PutAwayToLocation(PutAwayQuantity)">Modular</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Put Away Inventory Modal -->
+
+<div class="modal fade" id="exampleModalToggle2" aria-hidden="true" data-bs-theme="dark" aria-labelledby="exampleModalToggleLabel2" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalToggleLabel2">Ubicaciones {{Customer.ShortName}}</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-6">
+            <div class="input-group">
+              <span class="input-group-text px-2 py-0">
+                <i class="bi bi-list-nested"></i>
+              </span>
+              <select name="" id="InboundFilter" class="form-select form-select-sm" [(ngModel)]="LocationsitemsPerPage">
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20">20</option>
+                <option value="25">25</option>
+                <option value="30">30</option>>
+              </select>
+              <span class="input-group-text px-2 py-0">
+                <i class="bi bi-search"></i>
+              </span>
+              <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="Locationsbusqueda">
+            </div>
+          </div>
+          <div class="col-6 text-center">
+            <pagination-controls class="my-pagination" (pageChange)="Locationspages = $event" previousLabel="" nextLabel="" id="Locations"></pagination-controls>
+          </div>
+        </div>
+        <div class="row gx-1 mt-1">
+          <div class="col-12">
+            <table class="table table-dark table-striped table-bordered">
+              <thead>
+                <tr class="text-center lh-1">
+                  <th class="px-1 py-1">Ubicación</th>
+                  <th class="px-1 py-1">Clasificación</th>
+                  <th class="px-1 py-1">Seleccionar</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="text-center lh-1">
+                  <td class="px-0 py-2">{{Customer.ShortName}}</td>
+                  <td class="px-0 py-2">General</td>
+                  <td class="px-0 py-1">
+                    <button id="Select" class="btn btn-sm btn-secondary m-0 py-0" data-bs-target="#PutAwayInventoryModal" data-bs-toggle="modal" (click)="SetNewLocation(Customer.ShortName)" [disabled]="OneInventoryItem.Location === Customer.ShortName">
+                      <i class="bi bi-check2-circle"></i>
+                    </button>
+                  </td>
+                </tr>
+                @for (item of CustomerLocations | filter:Locationsbusqueda | paginate: {id:"Locations", itemsPerPage:LocationsitemsPerPage, currentPage: Locationspages}; track $index) {
+                  <tr class="text-center lh-1">
+                    <td class="px-0 py-2">{{item.Name}}</td>
+                    <td class="px-0 py-2">{{item.Category}}</td>
+                    <td class="px-0 py-1">
+                      <button id="Select" class="btn btn-sm btn-secondary m-0 py-0" data-bs-target="#PutAwayInventoryModal" data-bs-toggle="modal" (click)="SetNewLocation(item.Name)" [disabled]="OneInventoryItem.Location === item.Name">
+                        <i class="bi bi-check2-circle"></i>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-primary" data-bs-target="#PutAwayInventoryModal" data-bs-toggle="modal">Regresar</button>
+      </div>
+    </div>
+  </div>
+</div>

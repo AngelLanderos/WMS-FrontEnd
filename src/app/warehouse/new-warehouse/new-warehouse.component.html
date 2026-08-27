@@ -1,0 +1,77 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row">
+    <div class="col-4">
+      <h4>Registro de Nuevo Almacén</h4>
+    </div>
+    <div class="col-4">
+      <h6></h6>
+    </div>
+    <div class="col-4"></div>
+  </div>
+  <form [formGroup]="NewWarehouseForm" (ngSubmit)="OnSubmit()">
+    <div class="row gx-1">
+      <div class="col-3">
+        <label for="Name" class="form-label">Nombre Almacén</label>
+        <input id="Name" type="text" formControlName="Name" class="form-control form-control-sm w-100">
+      </div>
+      <div class="col-3">
+        <label for="ZipCode" class="form-label">Código Postal</label>
+        <input id="ZipCode" type="number" formControlName="ZipCode" class="form-control form-control-sm w-100" (change)="GetZipCode()">
+      </div>
+      <div class="col-1">
+        <label for="Country" class="form-label">País</label>
+        <input id="Country" type="text" formControlName="Country" class="form-control form-control-sm w-100">
+      </div>
+      <div class="col-2">
+        <label for="State" class="form-label">Estado</label>
+        <select name="" id="State" formControlName="State" class="form-select form-select-sm w-100">
+          <option value="0" selected disabled>Selecciona una opción</option>
+          @for (State of States; track State) {
+            <option value="{{State}}">{{State}}</option>
+          }
+        </select>
+        <!-- <input id="State" type="text" formControlName="State" class="form-control form-control-sm w-100"> -->
+      </div>
+      <div class="col-3">
+        <label for="Municipality" class="form-label">Municipio</label>
+        <select name="" id="Municipality" formControlName="Municipality" class="form-select form-select-sm w-100">
+          <option value="0" selected disabled>Selecciona una opción</option>
+          @for (Municipality of Municipalitys; track Municipality) {
+            <option value="{{Municipality}}">{{Municipality}}</option>
+          }
+        </select>
+        <!-- <input id="City" type="text" formControlName="City" class="form-control form-control-sm w-100"> -->
+      </div>
+    </div>
+    <div class="row gx-1">
+      <div class="col-3">
+        <label for="City" class="form-label">Ciudad</label>
+        <input id="City" type="text" formControlName="City" class="form-control form-control-sm w-100">
+      </div>
+      <div class="col-3">
+        <label for="Colony" class="form-label">Colonia</label>
+        <input id="Colony" type="text" formControlName="Colony" class="form-control form-control-sm w-100">
+      </div>
+      <div class="col-3">
+        <label for="Street" class="form-label">Calle</label>
+        <input id="Street" type="text" formControlName="Street" class="form-control form-control-sm w-100">
+      </div>
+      <div class="col-3">
+        <label for="NumberOut" class="form-label">Número</label>
+        <div class="input-group">
+          <span class="input-group-text">Ext.</span>
+          <input id="NumberOut" type="text" formControlName="NumberOut" class="form-control form-control-sm">
+          <span class="input-group-text">Int.</span>
+          <input id="NumberIn" type="text" formControlName="NumberIn" class="form-control form-control-sm">
+        </div>
+        <!-- <input id="NumberOut" type="text" formControlName="NumberOut" class="form-control form-control-sm w-100"> -->
+      </div>
+    </div>
+    <div class="row mt-1">
+      <div class="col-12">
+        <button type="submit" class="btn btn-sm btn-secondary w-100" [disabled]="NewWarehouseForm.invalid">Guardar</button>
+      </div>
+    </div>
+  </form>
+</div>

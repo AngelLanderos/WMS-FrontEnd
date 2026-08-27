@@ -1,0 +1,56 @@
+<nav class="navbar navbar-dark bg-dark pb-1">
+  <div class="container-fluid">
+    <a class="navbar-brand" routerLink="/Home/MainPage">
+      <img src="assets/LOGISTEED_LOGO.png" alt="Logisteed_Logo" width="106px" height="29px">
+    </a>
+    <h6 class="UserName">{{User.Name}} {{User.LastName}}</h6>
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasDarkNavbar" aria-controls="offcanvasDarkNavbar" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="offcanvasDarkNavbar" aria-labelledby="offcanvasDarkNavbarLabel">
+      <div class="offcanvas-header">
+        <h5 class="offcanvas-title text-center w-100" id="offcanvasDarkNavbarLabel">{{User.Area}}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body">
+        <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/Home/MainPage">Inicio</a>
+          </li>
+          <li class="nav-item" [hidden]="User.Role.valueOf() > 6 && User.Role.valueOf() !== 8">
+            <a class="nav-link" routerLink="/Customer/CustomerList">Clientes</a>
+          </li>
+          <!-- <li class="nav-item">
+            <a class="nav-link" routerLink="/Catalog/CatalogList">Catálogos</a>
+          </li> -->
+          <li class="nav-item" [hidden]="User.Role.valueOf() > 4">
+            <a class="nav-link" routerLink="/Warehouse/WarehouseList">Almacenes</a>
+          </li>
+          <li class="nav-item" [hidden]="User.Role.valueOf() > 10 && User.Role.valueOf() !== 12">
+            <a class="nav-link" routerLink="/User/UserList">Usuarios</a>
+          </li>
+          <li class="nav-item" [hidden]="User.Area !== 'DEVELOPMENT'">
+            <a class="nav-link" routerLink="/User/UserList">Centro de Control</a>
+          </li>
+          <!-- <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Dropdown
+            </a>
+            <ul class="dropdown-menu dropdown-menu-dark">
+              <li><a class="dropdown-item" href="#">Action</a></li>
+              <li><a class="dropdown-item" href="#">Another action</a></li>
+              <li>
+                <hr class="dropdown-divider">
+              </li>
+              <li><a class="dropdown-item" href="#">Something else here</a></li>
+            </ul>
+          </li> -->
+          <li class="nav-item">
+            <button class="nav-link" (click)="LogOut()">Salir</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+

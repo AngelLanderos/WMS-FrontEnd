@@ -1,0 +1,440 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Nuevo Requerimiento</h5>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages[0] = $event" previousLabel="" nextLabel="" id="Inv" [hidden]="InventoryBand"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[1] = $event" previousLabel="" nextLabel="" id="ConInv" [hidden]="ConsolidatedInventoryBand"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[2] = $event" previousLabel="" nextLabel="" id="Req" [hidden]="RequirementBand"></pagination-controls>
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0" [hidden]="SeeRequirment">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="Inventorybusqueda" [hidden]="SeeRequirment">
+          <span class="input-group-text px-2 py-0" [hidden]="!SeeRequirment">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="Requirementbusqueda" [hidden]="!SeeRequirment">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <div class="col-2">
+      <div class="input-group">
+        <span class="input-group-text px-2 py-0">
+          <label for="RequirementFolio" class="form-label">Folio Req.</label>
+        </span>
+        <input id="RequirementFolio" type="text" class="form-control form-control-sm" readonly [value]="RequirementFolio">
+      </div>
+    </div>
+    <div class="col-2 text-center">
+      <div class="input-group">
+        <span class="input-group-text px-2 py-0">
+          <label for="DeliveryDate" class="form-label">F. Ent.</label>
+        </span>
+        <input id="DeliveryDate" type="date" class="form-control form-control-sm" min="{{Today}}" [(ngModel)]="DeliveryDate" [disabled]="DeliveryDateValidationBand">
+        <span class="input-group-text px-2 py-0 {{DeliveryDateValidationBand ? 'bg-success' : 'bg-warning'}}">
+          <button class="btn btn-sm text-black" (click)="ConfirmDeliveryDate()" [hidden]="DeliveryDateValidationBand">Validar</button>
+          <button class="btn btn-sm text-light" (click)="NewDeliveryDate()" [hidden]="!DeliveryDateValidationBand">Nueva</button>
+        </span>
+      </div>
+    </div>
+    <div class="col-2 text-center">
+      <div class="input-group">
+        <span class="input-group-text px-2 py-0">
+          <label for="DeliveryDate" class="form-label">Nom. Req.</label>
+        </span>
+        <input id="DeliveryDate" type="text" class="form-control form-control-sm" [(ngModel)]="RequirementName" [placeholder]="RequirementNameAux">
+      </div>
+    </div>
+    <div class="col-3">
+      <button class="btn btn-sm btn-primary w-100" (click)="ChangeView()" [disabled]="Requirements.length<1"><i class="bi bi-eye-fill"></i> {{ButtonText}}</button>
+    </div>
+    <div class="col-3">
+      <button class="btn btn-sm btn-warning w-100" data-bs-toggle="modal" data-bs-target="#FileModal" [disabled]="!DeliveryDateValidationBand"><i class="bi bi-folder-plus"></i> Mediante Archivo</button>
+    </div>
+  </div>
+  <section id="InventorySection" [hidden]="InventoryBand">
+    <div class="row gx-1 mt-1">
+      <div class="col-12">
+        <table class="table table-dark table-striped table-bordered">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1">Ubicación</th>
+              <th class="px-0 py-1">Contenedor</th>
+              <th class="px-0 py-1">SKU</th>
+              <th class="px-0 py-1">EAN</th>
+              <th class="px-0 py-1">Descripción</th>
+              <th class="px-0 py-1">N° Parte</th>
+              <th class="px-0 py-1">N° Serial</th>
+              <th class="px-0 py-1">Lote</th>
+              <th class="px-0 py-1">N° Pallet</th>
+              <th class="px-0 py-1">Factura</th>
+              <th class="px-0 py-1">Fecha Exp.</th>
+              <th class="px-0 py-1">Stock</th>
+              <th class="px-0 py-1">Seleccionar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (Invent of Inventory | filter: Inventorybusqueda | paginate:{itemsPerPage:itemsPerPage, currentPage:pages[0], id:'Inv'}; track Invent) {
+              <tr class="text-center lh-1">
+                <td class="px-0">{{Invent.Location}}</td>
+                <td class="px-0">{{Invent.Container}}</td>
+                <td class="px-0">{{Invent.SKU === 0 ? "N/A" : Invent.SKU}}</td>
+                <td class="px-0">{{Invent.EAN}}</td>
+                <td class="px-0">{{Invent.Description}}</td>
+                <td class="px-0">{{Invent.PartNumber}}</td>
+                <td class="px-0">{{Invent.SerialNumber}}</td>
+                <td class="px-0">{{Invent.Lot}}</td>
+                <td class="px-0">{{Invent.UserPalletNumber}}</td>
+                <td class="px-0">{{Invent.Invoice}}</td>
+                <td class="px-0">{{Invent.ExpirationDate===null ? "N/A" : Invent.ExpirationDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                <td class="px-0">{{Invent.Stock}}</td>
+                <td class="m-0 p-1">
+                  <button class="btn btn-sm btn-secondary m-0 py-0" data-bs-toggle="modal" data-bs-target="#ItemDetailsModal" (click)="SelecteOneInventory(Invent)" [disabled]="Invent.Stock<1 || !DeliveryDateValidationBand">
+                    <i class="bi bi-check2-circle"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section [hidden]="ConsolidatedInventoryBand">
+    <div class="row gx-1 mt-1">
+      <div class="col-12">
+        <table class="table table-dark table-striped table-bordered">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1">SKU</th>
+              <th class="px-0 py-1">EAN</th>
+              <th class="px-0 py-1">N° Parte</th>
+              <th class="px-0 py-1">Equivalente</th>
+              <th class="px-0 py-1">Descripción</th>
+              <th class="px-0 py-1">Expiración</th>
+              <th class="px-0 py-1">Stock</th>
+              <th class="px-0 py-1">Seleccionar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of ConsolidatedInventory | filter: Inventorybusqueda | paginate:{itemsPerPage:itemsPerPage, currentPage:pages[1], id:'ConInv'}; track $index) {
+              <tr class="text-center lh-1">
+                <td class="px-0 py-2">{{item._id.SKU}}</td>
+                <td class="px-0 py-2">{{item._id.EAN}}</td>
+                <td class="px-0 py-2">{{item._id.PartNumber}}</td>
+                <td class="px-0 py-2">{{item._id.Equivalent}}</td>
+                <td class="px-0 py-2">{{item._id.Description}}</td>
+                <td class="px-0 py-2">{{item._id.ExpirationDate===null ? "N/A" : item._id.ExpirationDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                <td class="px-0 py-2">{{item.TotalStock}}</td>
+                <td class="px-0 py-1">
+                  <button class="btn btn-sm btn-secondary m-0 py-0" data-bs-toggle="modal" data-bs-target="#ConsolidatedItemDetailsModal" (click)="SelecteAConsolidatedInventory(item)" [disabled]="item.TotalStock<1 || !DeliveryDateValidationBand">
+                    <i class="bi bi-check2-circle"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section id="RequirmentSection" [hidden]="RequirementBand">
+    <div class="row gx-1 mt-1">
+      <div class="col-12">
+        <button class="btn btn-sm btn-success w-100" [disabled]="Requirements.length<1" (click)="SaveRequirement()" [hidden]="Customer.ShortName === 'HOVO'">Guardar Requerimiento</button>
+        <button class="btn btn-sm btn-success w-100" data-bs-toggle="modal" data-bs-target="#HOVORequirementModal" [disabled]="Requirements.length<1" [hidden]="Customer.ShortName !== 'HOVO'">Guardar Requerimiento</button>
+      </div>
+    </div>
+    <div class="row gx-1 mt-1">
+      <div class="col-12">
+        <table class="table table-dark table-striped table-bordered">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1">Fecha Entrega</th>
+              <th class="px-0 py-1">Ubicación</th>
+              <th class="px-0 py-1">Contenedor</th>
+              <th class="px-0 py-1">SKU</th>
+              <th class="px-0 py-1">EAN</th>
+              <th class="px-0 py-1">Descripción</th>
+              <th class="px-0 py-1">N° Parte</th>
+              <th class="px-0 py-1">N° Serial</th>
+              <th class="px-0 py-1">Lote</th>
+              <th class="px-0 py-1">N° Pallet</th>
+              <th class="px-0 py-1">Factura</th>
+              <th class="px-0 py-1">Fecha Exp.</th>
+              <th class="px-0 py-1">Cant. Requerida</th>
+              <th class="px-0 py-1">Eliminar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (Req of Requirements | filter: Requirementbusqueda | paginate:{itemsPerPage:itemsPerPage, currentPage:pages[2], id:'Req'}; track Req) {
+              <tr class="text-center lh-1">
+                <td class="px-0">{{FormatinStringDate(Req.DeliveryDate)}}</td>
+                <td class="px-0">{{Req.Location}}</td>
+                <td class="px-0">{{Req.Container}}</td>
+                <td class="px-0">{{Req.SKU === 0 ? "N/A" : Req.SKU}}</td>
+                <td class="px-0">{{Req.EAN}}</td>
+                <td class="px-0">{{Req.Description}}</td>
+                <td class="px-0">{{Req.PartNumber}}</td>
+                <td class="px-0">{{Req.SerialNumber}}</td>
+                <td class="px-0">{{Req.Lot}}</td>
+                <td class="px-0">{{Req.UserPalletNumber}}</td>
+                <td class="px-0">{{Req.Invoice}}</td>
+                <td class="px-0">{{Req.ExpirationDate===null ? "N/A" : Req.ExpirationDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                <td class="px-0">{{Req.RequiredQuantity}}</td>
+                <td class="m-0 p-1">
+                  <button class="btn btn-sm btn-danger m-0 py-0" (click)="DeleteFromRequirementList(Req)">
+                    <i class="bi bi-trash-fill"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Item Details Modal -->
+<div class="modal fade" id="ItemDetailsModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Detalles del Item</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-1">
+            <label for="SKUM" class="form-label">SKU</label>
+            <input id="SKUM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.SKU">
+          </div>
+          <div class="col-2">
+            <label for="EANM" class="form-label">EAN</label>
+            <input id="EANM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.EAN">
+          </div>
+          <div class="col-2">
+            <label for="PartNumberM" class="form-label">N° Parte</label>
+            <input id="PartNumberM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.PartNumber">
+          </div>
+          <div class="col-2">
+            <label for="Equivalent" class="form-label">Equivalente</label>
+            <input id="Equivalent" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.Equivalent">
+          </div>
+          <div class="col-3">
+            <label for="DescriptionM " class="form-label">Descripción</label>
+            <input id="DescriptionM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.Description">
+          </div>
+          <div class="col-2">
+            <label for="SNPM" class="form-label">SNP</label>
+            <input id="SNPM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.SNP">
+          </div>
+        </div>
+        <div class="row gx-1 mt-1">
+          <div class="col-2">
+            <label for="ExpirationDateM" class="form-label">Fecha Exp.</label>
+            <input id="ExpirationDateM" type="text" class="form-control form-control-sm w-100" readonly [value]="(OneInventoryItem.ExpirationDate===null || OneInventoryItem.ExpirationDate===undefined) ? 'N/A' : OneInventoryItem.ExpirationDate | date :'dd/MM/yyyy':'UTC'">
+          </div>
+          <div class="col-2">
+            <label for="ManufactureDate" class="form-label">Fecha Prod.</label>
+            <input id="ManufactureDate" type="text" class="form-control form-control-sm w-100" readonly [value]="(OneInventoryItem.ManufatureDate===null || OneInventoryItem.ManufatureDate===undefined) ? 'N/A' : OneInventoryItem.ManufatureDate | date :'dd/MM/yyyy':'UTC'">
+          </div>
+          <div class="col-2">
+            <label for="InvoiceM" class="form-label">Factura</label>
+            <input id="InvoiceM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.Invoice">
+          </div>
+          <div class="col-2">
+            <label for="LotM" class="form-label">Lote</label>
+            <input id="LotM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.Lot">
+          </div>
+          <div class="col-2">
+            <label for="PackingListM" class="form-label">Packing List</label>
+            <input id="PackingListM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.PackingList">
+          </div>
+          <div class="col-2">
+            <label for="SerialNumberM" class="form-label">N° Serial</label>
+            <input id="SerialNumberM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.SerialNumber">
+          </div>
+        </div>
+        <div class="row gx-1 mt-1">
+          <div class="col-2">
+            <label for="RANM" class="form-label">RAN</label>
+            <input id="RANM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.RAN">
+          </div>
+          <div class="col-2">
+            <label for="OriginM" class="form-label">Origen</label>
+            <input id="OriginM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.Origin">
+          </div>
+          <div class="col-2">
+            <label for="DestinationM" class="form-label">Destino</label>
+            <input id="DestinationM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.Destination">
+          </div>
+          <div class="col-2">
+            <label for="WeightM" class="form-label">Peso</label>
+            <input id="WeightM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.FinalWeight.toString() + OneInventoryItem.FinalWeightUnit.valueOf()">
+          </div>
+          <div class="col-2">
+            <label for="PurchaseOrderM" class="form-label">Orden de Compra</label>
+            <input id="PurchaseOrderM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.PurchaseOrder">
+          </div>
+          <div class="col-2">
+            <label for="Stock" class="form-label">Stock</label>
+            <input id="Stock" type="number" [max]="OneInventoryItem.Stock" class="form-control form-control-sm w-100" readonly [value]="OneInventoryItem.Stock">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-6">
+            <label class="form-label">Fecha de Entrega</label>
+            <input type="date" [min]="Today" class="form-control form-control-sm w-100" [value]="DeliveryDate" readonly>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Cantidad Requerida</label>
+            <input type="number" [max]="OneInventoryItem.Stock" min="1" class="form-control form-control-sm w-100" [(ngModel)]="RequiredQuantity" [disabled]="OneInventoryItem.Stock === 1">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-success" (click)="ValidateRequiredQuantityNotGreaterStock(OneInventoryItem.Stock,RequiredQuantity,OneInventoryItem._id)" data-bs-dismiss="modal">Agregar a Requerimiento</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Consolidated Item Details Modal -->
+<div class="modal fade" id="ConsolidatedItemDetailsModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Detalles del Item</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-1">
+            <label for="SKUM" class="form-label">SKU</label>
+            <input id="SKUM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneConsolidatedInventoryItem._id.SKU">
+          </div>
+          <div class="col-2">
+            <label for="EANM" class="form-label">EAN</label>
+            <input id="EANM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneConsolidatedInventoryItem._id.EAN">
+          </div>
+          <div class="col-2">
+            <label for="PartNumberM" class="form-label">N° Parte</label>
+            <input id="PartNumberM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneConsolidatedInventoryItem._id.PartNumber">
+          </div>
+          <div class="col-2">
+            <label for="Equivalent" class="form-label">Equivalente</label>
+            <input id="Equivalent" type="text" class="form-control form-control-sm w-100" readonly [value]="OneConsolidatedInventoryItem._id.Equivalent">
+          </div>
+          <div class="col-5">
+            <label for="DescriptionM " class="form-label">Descripción</label>
+            <input id="DescriptionM" type="text" class="form-control form-control-sm w-100" readonly [value]="OneConsolidatedInventoryItem._id.Description">
+          </div>
+        </div>
+        <div class="row gx-1 mt-1">
+          <div class="col-3">
+            <label for="ExpirationDateM" class="form-label">Fecha Exp.</label>
+            <input id="ExpirationDateM" type="text" class="form-control form-control-sm w-100" readonly [value]="(OneConsolidatedInventoryItem._id.ExpirationDate===null || OneConsolidatedInventoryItem._id.ExpirationDate===undefined) ? 'N/A' : OneConsolidatedInventoryItem._id.ExpirationDate | date :'dd/MM/yyyy':'UTC'">
+          </div>
+          <div class="col-3">
+            <label for="Stock" class="form-label">Stock</label>
+            <input id="Stock" type="number" [max]="OneConsolidatedInventoryItem.TotalStock" class="form-control form-control-sm w-100" readonly [value]="OneConsolidatedInventoryItem.TotalStock">
+          </div>
+          <div class="col-3">
+            <label class="form-label">Fecha de Entrega</label>
+            <input type="date" [min]="Today" class="form-control form-control-sm w-100" [value]="DeliveryDate" readonly>
+          </div>
+          <div class="col-3">
+            <label class="form-label">Cantidad Requerida</label>
+            <input type="number" [max]="OneConsolidatedInventoryItem.TotalStock" min="1" class="form-control form-control-sm w-100" [(ngModel)]="RequiredQuantity" [disabled]="OneConsolidatedInventoryItem.TotalStock === 1">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-success" data-bs-dismiss="modal" (click)="ValidateRequiredQuantityNotGreaterStockForConsolidatedInventory(OneConsolidatedInventoryItem.TotalStock,RequiredQuantity)">Agregar a Requerimiento</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- File Modal -->
+<div class="modal fade" id="FileModal" data-bs-backdrop="static" data-bs-theme="dark" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Mediante Archivo</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <input type="file" class="form-control form-control-sm w-100" name="myfile" (change)="OnChange($event)">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="Save" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" (click)="UploadFile()">Cargar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- File Modal -->
+
+<!-- HOVO Requirement Modal -->
+<div class="modal fade" id="HOVORequirementModal" data-bs-backdrop="static" data-bs-theme="dark" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Datos de Requerimiento</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-6">
+            <label for="PurchaseOrder" class="form-label">Orden de Compra</label>
+            <input id="PurchaseOrder" type="text" class="form-control form-control-sm w-100" [(ngModel)]="RequirementPO">
+          </div>
+          <div class="col-6">
+            <label for="Destination" class="form-label">Destino</label>
+            <!-- <input id="Destination" type="text" class="form-control form-control-sm w-100 text-uppercase" [(ngModel)]="RequirementDestination"> -->
+            <select name="Destination" id="Destination" class="form-select form-select-sm w-100" [(ngModel)]="RequirementDestination">
+              <option value="">Seleccione una opción</option>
+              <option value="DMEX 103">Aguascalientes (DMEX 103)</option>
+              <option value="LEON 302">León (LEON 302)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-success" data-bs-dismiss="modal" (click)="SaveRequirement()">Actualizar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- HOVO Requirement Modal -->

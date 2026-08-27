@@ -1,0 +1,30 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1 gy-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Nuevo Recibo Equipo Vacio</h5>
+      <!-- <button type="button" class="btn btn-sm btn-secondary py-0 px-1 ms-2" data-bs-toggle="modal" data-bs-target="#SettingsModal" [disabled]="SettingsFlag"><i class="bi bi-gear-fill"></i></button> -->
+    </div>
+    <div class="col-2 d-flex align-items-center justify-content-center">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5">
+      <form [formGroup]="NewInboundEmptyEquipmentForm">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <label for="Date" class="form-label">Fecha Recibo</label>
+          </span>
+          <input id="Date" type="date" formControlName="InboundDate" class="form-control form-control-sm" [readOnly]="User.Role.valueOf() > 6 && User.Role.valueOf() !== 12">
+          <span class="input-group-text px-2 py-0">
+            <label for="InboundFolio" class="form-label">Folio Recibo</label>
+          </span>
+          <input id="InboundFolio" type="text" formControlName="InboundFolio" class="form-control form-control-sm" readonly>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+

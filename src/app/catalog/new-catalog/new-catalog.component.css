@@ -1,0 +1,93 @@
+*:not(button){
+  color: whitesmoke;
+}
+
+h6{
+  text-align: center;
+}
+
+label{
+  padding: 0;
+  margin: 0;
+  font-size: smaller;
+}
+
+#GoBack{
+  background-color: #334155;
+  color: #E5E7EB;
+  border-color: #475569;
+}
+
+#GoBack:hover{
+  background-color: #3F4E6B;
+}
+
+#GoBack:active{
+  background-color: #2B364F;
+}
+
+#AddToCatalog{
+  background-color: #334155;
+  color: #E5E7EB;
+  border-color: #475569;
+}
+
+#AddToCatalog:hover{
+  background-color: #3F4E6B;
+}
+
+#AddToCatalog:active{
+  background-color: #2B364F;
+}
+
+#File{
+  background-color: #334155;
+  color: #E5E7EB;
+  border-color: #3B82F6;
+}
+
+#File:hover{
+  background-color: #3F4E6B;
+}
+
+#File:active{
+  background-color: #2B364F;
+}
+
+#Add:hover{
+  background-color: rgb(13, 110, 253);
+  border-color: rgb(13, 110, 253);
+}
+
+#PackagingMaterials:hover{
+  background-color: rgb(207, 226, 255);
+  border-color: rgb(13, 110, 253);
+  color: rgb(13, 110, 253);
+}
+
+#Save:hover{
+  background-color: rgb(25, 135, 84);
+  border-color: rgb(25, 135, 84);
+}
+
+#Details:hover{
+  background-color: rgb(255, 193, 7);
+  border-color: rgb(255, 193, 7);
+}
+
+#EmptyEquipment:hover{
+  background-color: rgb(255, 243, 205);
+  border-color: rgb(255, 193, 7);
+  color: rgb(180, 136, 4);
+}
+
+#Close:hover{
+  background-color: rgb(220, 53, 69);
+  border-color: rgb(220, 53, 69);
+}
+
+.my-pagination::ng-deep .ngx-pagination {
+  margin-bottom: 0;
+  padding: 0;
+  font-size: smaller;
+}

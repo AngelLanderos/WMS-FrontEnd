@@ -1,0 +1,867 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-4 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Crear Nuevo Catálogo</h5>
+    </div>
+    <div class="col-4">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-4"></div>
+  </div>
+  <div class="row gx-1">
+    <div class="{{User.Role.valueOf()>6 ? 'col-4' : 'col-3'}}">
+      <button type="button" id="AddToCatalog" class="btn btn-sm btn-secondary w-100" (click)="SelectCatalogType(1)"><i class="bi bi-stack"></i> Materiales / Productos</button>
+    </div>
+    <div class="{{User.Role.valueOf()>6 ? 'col-4' : 'col-3'}}">
+      <button type="button" id="AddToCatalog" class="btn btn-sm btn-secondary w-100" (click)="SelectCatalogType(2)"><i class="bi bi-box-seam-fill"></i> Material de Empaque</button>
+    </div>
+    <div class="{{User.Role.valueOf()>6 ? 'col-4' : 'col-3'}}">
+      <button type="button" id="AddToCatalog" class="btn btn-sm btn-secondary w-100" (click)="SelectCatalogType(3)"><i class="bi bi-square"></i> Equipo Vacio</button>
+    </div>
+    <div class="{{User.Role.valueOf()>6 ? 'col-4' : 'col-3'}}" [hidden]="User.Role.valueOf()>6 && User.Role.valueOf() !== 8">
+      <button type="button" id="AddToCatalog" class="btn btn-sm btn-secondary w-100" (click)="SelectCatalogType(4)"><i class="bi bi-grid-3x3-gap-fill"></i> Ubicaciones</button>
+    </div>
+    <div class="{{User.Role.valueOf()>6 ? '' : 'col-12 mt-1'}}" [hidden]="User.Role.valueOf()>6 && User.Role.valueOf() !== 8">
+      <button type="button" id="File" class="btn btn-sm btn-secondary w-100" data-bs-toggle="modal" data-bs-target="#FileModal" [hidden]="User.Role.valueOf()>6"><i class="bi bi-folder-plus"></i> Mediante Archivo</button>
+    </div>
+  </div>
+  <section id="Materials And Products" [hidden]="!MaterialsOrProductsSectionBand">
+    <form [formGroup]="NewCatalogForm" (ngSubmit)="OnSubmitMaterialsOrProducts()">
+      <div class="row gx-1">
+        <div class="col-1">
+          <label for="ControlCode" class="form-label">Código de Control</label>
+          <input id="ControlCode" type="text" formControlName="Code" class="form-control form-control-sm w-100" readonly>
+        </div>
+        <div class="col-1">
+          <label for="SKU" class="form-label">SKU</label>
+          <div class="input-group">
+            <span class="input-group-text px-2 py-0">
+              <input type="checkbox" class="form-check-input m-0" (change)="SelectSKU()" [checked]="SKUSelecte">
+            </span>
+            <input id="SKU" type="text" formControlName="SKU" class="form-control form-control-sm">
+          </div>
+
+        </div>
+        <div class="col-1">
+          <label for="EAN" class="form-label">EAN</label>
+          <div class="input-group">
+            <span class="input-group-text px-2 py-0">
+              <input type="checkbox" class="form-check-input m-0" (change)="SelectEAN()" [checked]="EANSelecte">
+            </span>
+            <input id="EAN" type="text" formControlName="EAN" class="form-control form-control-sm">
+          </div>
+        </div>
+        <div class="col-5">
+          <label for="Description" class="form-label">Descripción</label>
+          <div class="input-group">
+            <span class="input-group-text px-2 py-0">
+              <input type="checkbox" class="form-check-input m-0" (change)="SelectDescription()" [checked]="DescriptionSelecte">
+            </span>
+            <input id="Description" type="text" formControlName="Description" class="form-control form-control-sm">
+          </div>
+        </div>
+        <div class="col-2">
+          <label for="PartNumber" class="form-label">N° Parte</label>
+          <div class="input-group">
+            <span class="input-group-text px-2 py-0">
+              <input type="checkbox" class="form-check-input m-0" (change)="SelectPartNumber()" [checked]="PartNumberSelecte">
+            </span>
+            <input id="PartNumber" type="text" formControlName="PartNumber" class="form-control form-control-sm">
+          </div>
+        </div>
+        <div class="col-2">
+          <label for="Equivalent" class="form-label">Equivalente</label>
+          <div class="input-group">
+            <span class="input-group-text px-2 py-0">
+              <input type="checkbox" class="form-check-input m-0" (change)="SelectEquivalent()" [checked]="EquivalentSelecte">
+            </span>
+            <input id="Equivalent" type="text" formControlName="Equivalent" class="form-control form-control-sm">
+          </div>
+        </div>
+      </div>
+      <div class="row gx-1">
+        <div class="col-2">
+          <label for="SNP" class="form-label">SNP</label>
+          <input id="SNP" type="number" formControlName="SNP" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-2">
+          <label for="UnitOfMeasurement" class="form-label">Unidad Minima</label>
+          <select name="UnitOfMeasurement" id="UnitOfMeasurement" formControlName="UnitOfMeasurement" class="form-select form-select-sm w-100" (change)="SetSNPBasedOnUOM()">
+            <option value="" selected disabled>Selecciona una opción</option>
+            <option value="Pallet">Pallet</option>
+            <option value="PalletContents">Pallet con Contenido</option>
+            <option value="Box">Caja</option>
+            <option value="Piece">Pieza</option>
+            <option value="RAN">RAN</option>
+          </select>
+        </div>
+        <div class="col-2">
+          <label for="SlitWidthUnit" class="form label">Unidad Ancho Ranura</label>
+          <select name="SlitWidthUnit" id="SlitWidthUnit" class="form-select form-select-sm w-100">
+            <option value="" selected disabled>Selecciona una opción</option>
+            <option value="m">Metro</option>
+            <option value="cm">Centímetro</option>
+            <option value="mm">Milímetro</option>
+            <option value="in">Pulgada</option>
+            <option value="ft">Pie</option>
+          </select>
+        </div>
+        <div class="col-2">
+          <label for="SlitWidth" class="form label">Ancho Ranura</label>
+          <input id="SlitWidth" type="number" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-2">
+          <label for="Classification" class="form label">Clasificación</label>
+          <select name="" id="Classification" class="form-select form-select-sm w-100">
+            <option value="" selected disabled>Selecciona una opción</option>
+            <option value="SUEROS">SUEROS</option>
+            <option value="CERVEZA REGULAR & SABORIZADA">CERVEZA REGULAR & SABORIZADA</option>
+            <option value="BEBIDAS ALCOHÓLICAS PREPARADAS">BEBIDAS ALCOHÓLICAS PREPARADAS</option>
+            <option value="BEBIDAS ENERGIZANTES & HIDRATANTES">BEBIDAS ENERGIZANTES & HIDRATANTES</option>
+            <option value="VINOS Y LICORES">VINOS Y LICORES</option>
+            <option value="REFRESCOS Y JUGOS">REFRESCOS Y JUGOS</option>
+            <option value="PRODUCTOS ENLATADOS, ADEREZOS & SALSAS">PRODUCTOS ENLATADOS, ADEREZOS & SALSAS</option>
+            <option value="ALIMENTOS">ALIMENTOS</option>
+            <option value="CEREALES, GALLETAS & CAFETERÍA">CEREALES, GALLETAS & CAFETERÍA</option>
+            <option value="BOTANAS">BOTANAS</option>
+            <option value="DULCES">DULCES</option>
+            <option value="HIGIÉNICO DESECHABLE">HIGIÉNICO DESECHABLE</option>
+            <option value="HIGIENE PERSONAL & BELLEZA">HIGIENE PERSONAL & BELLEZA</option>
+            <option value="DETERGENTES (POLVO / LIQUIDO), SUAVIZANTES DE TELA, LIMPIADORES MULTIUSOS & DESINFECTANTES">DETERGENTES (POLVO / LIQUIDO), SUAVIZANTES DE TELA, LIMPIADORES MULTIUSOS & DESINFECTANTES</option>
+            <option value="PRODUCTOS DESECHABLES">PRODUCTOS DESECHABLES</option>
+            <option value="JARCIERIA & HOGAR">JARCIERIA & HOGAR</option>
+            <option value="ALIMENTO PARA MASCOTAS">ALIMENTO PARA MASCOTAS</option>
+            <option value="ÁREA DE CODICIABLE">ÁREA DE CODICIABLE</option>
+          </select>
+        </div>
+        <div class="col-2">
+          <label for="Category" class="form-label">Categoria</label>
+          <select name="Category" id="Category" formControlName="Category" class="form-select form-select-sm w-100">
+            <option value="" selected disabled>Selecciona una opción</option>
+            <option value="A">A (100%)</option>
+            <option value="B">B (80%)</option>
+            <option value="C">C (20%)</option>
+            <option value="N/A">N/A</option>
+          </select>
+        </div>
+      </div>
+      <div class="row gx-1" [hidden]="!NewCatalogForm.value.Weight && !NewCatalogForm.value.ExpirationDate">
+        <div class="col-3" [hidden]="!NewCatalogForm.value.ExpirationDate">
+          <label for="ExpirationDateAlert" class="form-label">Alerta en Fecha Exp. (Dias)</label>
+          <input id="ExpirationDateAlert" type="number" min="7" formControlName="ExpirationDateAlert" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-3" [hidden]="!NewCatalogForm.value.ExpirationDate">
+          <label for="ItemBlockingByExpiration" class="form-label">Bloqueo por Exp. (Días)</label>
+          <input id="ItemBlockingByExpiration" type="text" formControlName="ItemBlockingByExpiration" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-3" [hidden]="!NewCatalogForm.value.Weight">
+          <label for="WeightUnit" class="form-label">Unidad Peso</label>
+          <select name="" id="WeightUnit" formControlName="WeightUnit" class="form-select form-select-sm w-100">
+            <option value="" selected disabled>Selecciona una opción</option>
+            <option value="kg">Kilogramos</option>
+            <option value="lb">Libras</option>
+            <option value="oz">Onzas</option>
+          </select>
+        </div>
+        <div class="col-3" [hidden]="!NewCatalogForm.value.Weight">
+          <label for="TareWeight" class="form-label">Peso de Tara</label>
+          <div class="input-group">
+            <span class="input-group-text px-2 py-0">
+              <input type="checkbox" class="form-check-input m-0" [disabled]="!NewCatalogForm.value.Weight" (change)="SelectTare()">
+            </span>
+            <input id="TareWeight" type="number" min="1" formControlName="TareWeight" class="form-control form-control-sm">
+            <span class="input-group-text px-2 py-0">
+              {{NewCatalogForm.value.WeightUnit}}
+            </span>
+          </div>
+
+        </div>
+      </div>
+      <div class="row gx-1" [hidden]="!NewCatalogForm.value.Lot && !NewCatalogForm.value.Invoice && !NewCatalogForm.value.PurchaseOrder && !NewCatalogForm.value.PackingList && !NewCatalogForm.value.SerialNumber && !NewCatalogForm.value.RAN">
+        <div class="col-2" [hidden]="!NewCatalogForm.value.Lot">
+          <label for="LotRegExp" class="form-label">Lote RegExp</label>
+          <div class="input-group">
+            <span class="input-group-text {{User.Area !== 'DEVELOPMENT' ? '' : 'px-2 py-0'}}">
+              <input type="checkbox" class="form-check-input m-0" (change)="SelectRegExp(1)">
+            </span>
+            <input id="LotRegExp" type="text" formControlName="LotRE" class="form-control form-control-sm" [hidden]="User.Area !== 'DEVELOPMENT'">
+          </div>
+        </div>
+        <div class="col-2" [hidden]="!NewCatalogForm.value.Invoice">
+          <label for="InvoiceRegExp" class="form-label">Factura RegExp</label>
+          <div class="input-group">
+            <span class="input-group-text {{User.Area !== 'DEVELOPMENT' ? '' : 'px-2 py-0'}}">
+              <input type="checkbox" class="form-check-input m-0" (change)="SelectRegExp(2)">
+            </span>
+            <input id="InvoiceRegExp" type="text" formControlName="InvoiceRE" class="form-control form-control-sm" [hidden]="User.Area !== 'DEVELOPMENT'">
+          </div>
+        </div>
+        <div class="col-2" [hidden]="!NewCatalogForm.value.PurchaseOrder">
+          <label for="PORegExp" class="form-label">OC RegExp</label>
+          <div class="input-group">
+            <span class="input-group-text {{User.Area !== 'DEVELOPMENT' ? '' : 'px-2 py-0'}}">
+              <input type="checkbox" class="form-check-input m-0" (change)="SelectRegExp(3)">
+            </span>
+            <input id="PORegExp" type="text" formControlName="PurchaseOrderRE" class="form-control form-control-sm" [hidden]="User.Area !== 'DEVELOPMENT'">
+          </div>
+        </div>
+        <div class="col-2" [hidden]="!NewCatalogForm.value.PackingList">
+          <label for="PackingListRegExp" class="form-label">Packing List RegExp</label>
+          <div class="input-group">
+            <span class="input-group-text {{User.Area !== 'DEVELOPMENT' ? '' : 'px-2 py-0'}}">
+              <input type="checkbox" class="form-check-input m-0" (change)="SelectRegExp(4)">
+            </span>
+            <input id="PackingListRegExp" type="text" formControlName="PackingListRE" class="form-control form-control-sm" [hidden]="User.Area !== 'DEVELOPMENT'">
+          </div>
+        </div>
+        <div class="col-2" [hidden]="!NewCatalogForm.value.SerialNumber">
+          <label for="SerialNumberRegExp" class="form-label"> Núm. Serial RegExp</label>
+          <div class="input-group">
+            <span class="input-group-text {{User.Area !== 'DEVELOPMENT' ? '' : 'px-2 py-0'}}">
+              <input type="checkbox" class="form-check-input m-0" (change)="SelectRegExp(5)">
+            </span>
+            <input id="SerialNumberRegExp" type="text" formControlName="SerialNumberRE" class="form-control form-control-sm" [hidden]="User.Area !== 'DEVELOPMENT'">
+          </div>
+        </div>
+        <div class="col-2" [hidden]="!NewCatalogForm.value.RAN">
+          <label for="RANRegExp" class="form-label">RAN RegExp</label>
+          <div class="input-group">
+            <span class="input-group-text {{User.Area !== 'DEVELOPMENT' ? '' : 'px-2 py-0'}}">
+              <input type="checkbox" class="form-check-input m-0" (change)="SelectRegExp(6)">
+            </span>
+            <input id="RANRegExp" type="text" formControlName="RANRE" class="form-control form-control-sm" [hidden]="User.Area !== 'DEVELOPMENT'">
+          </div>
+        </div>
+      </div>
+      <div class="row gx-1 m-0 p-0">
+        <div class="col-2 form-check">
+          <input id="ExpirationDate" type="checkbox" formControlName="ExpirationDate" class="form-check-input" (change)="SelectExpirationDate()">
+          <label for="ExpirationDate" class="form-check-label">Fecha Expiración</label>
+        </div>
+        <div class="col-2 form-check">
+          <input id="ManufactureDate" type="checkbox" formControlName="ManufactureDate" class="form-check-input">
+          <label for="ManufactureDate" class="form-check-label">Fecha Producción</label>
+        </div>
+        <div class="col-2 form-check">
+          <input id="IMMEX" type="checkbox" formControlName="IMMEX" class="form-check-input">
+          <label for="IMMEX" class="form-check-label">IMMEX</label>
+        </div>
+        <div class="col-2 form-check">
+          <input id="Weight" type="checkbox" formControlName="Weight" class="form-check-input" (change)="SelectWeight()">
+          <label for="Weight" class="form-check-label">Peso</label>
+        </div>
+        <div class="col-2 form-check">
+          <input id="Lot" type="checkbox" formControlName="Lot" class="form-check-input">
+          <label for="Lot" class="form-check-label">Lote</label>
+        </div>
+        <div class="col-2 form-check">
+          <input id="Invoice" type="checkbox" formControlName="Invoice" class="form-check-input">
+          <label for="Invoice" class="form-check-label">Factura</label>
+        </div>
+      </div>
+      <div class="row gx-1 p-0 m-0">
+        <div class="col-2 form-check">
+          <input id="PurchaseOrder" type="checkbox" formControlName="PurchaseOrder" class="form-check-input">
+          <label for="PurchaseOrder" class="form-check-label">OC ID</label>
+        </div>
+        <div class="col-2 form-check">
+          <input id="PackingList" type="checkbox" formControlName="PackingList" class="form-check-input">
+          <label for="PackingList" class="form-check-label">Packing List ID</label>
+        </div>
+        <div class="col-2 form-check">
+          <input id="SerialNumber" type="checkbox" formControlName="SerialNumber" class="form-check-input">
+          <label for="SerialNumber" class="form-check-label">Núm. Serial</label>
+        </div>
+        <div class="col-2 form-check">
+          <input id="Origin" type="checkbox" formControlName="Origin" class="form-check-input">
+          <label for="Origin" class="form-check-label">Origen</label>
+        </div>
+        <div class="col-2 form-check">
+          <input id="Destination" type="checkbox" formControlName="Destination" class="form-check-input">
+          <label for="Destination" class="form-check-label">Destino</label>
+        </div>
+        <div class="col-2 form-check">
+          <input id="RAN" type="checkbox" formControlName="RAN" class="form-check-input" type="checkbox" (change)="SelectRAN()">
+          <label for="RAN" class="form-check-label">RAN</label>
+        </div>
+      </div>
+      <div class="row gx-1 p-0 m-0">
+        <div class="col-2 form-check">
+          <input id="IsRePacking" type="checkbox" formControlName="Repack" class="form-check-input">
+          <label for="IsRePacking" class="form-check-label">Se Re-empaca</label>
+        </div>
+        <div class="col-2 form-check">
+          <input id="JOB" type="text" type="checkbox" formControlName="JOB" class="form-check-input">
+          <label for="JOB" class="form-check-label">JOB</label>
+        </div>
+        <div class="col-2 form-check">
+          <input id="CDN" type="text" type="checkbox" formControlName="CDN" class="form-check-input">
+          <label for="CDN" class="form-check-label">Pedimento</label>
+        </div>
+        <div class="col-2 form-check"></div>
+        <div class="col-2 form-check"></div>
+        <div class="col-2 form-check"></div>
+      </div>
+      <div class="row gx-1 mt-1" [hidden]="!NewCatalogForm.value.Repack">
+        <div class="col-6">
+          <button id="PackagingMaterials" type="button" class="btn btn-sm btn-secondary w-100" data-bs-toggle="modal" data-bs-target="#PackagingMaterialsModal" [disabled]="!NewCatalogForm.value.Repack" (click)="DeployPackingMaterialForItems()">Añadir Materiales de Empaque</button>
+        </div>
+        <div class="col-6">
+          <button id="EmptyEquipment" type="button" class="btn btn-sm btn-secondary w-100" data-bs-toggle="modal" data-bs-target="#EmptyEquipmentModal" [disabled]="!NewCatalogForm.value.Repack" (click)="DeployEmptyEquipmentForItem()">Añadir Equipo Vacio</button>
+        </div>
+      </div>
+      <div class="row gx-1 mt-1">
+        <div class="col-6">
+          <button type="button" class="btn btn-sm btn-primary w-100" [disabled]="NewCatalogForm.invalid" (click)="AddItemToList()">Añadir Item</button>
+        </div>
+        <div class="col-6">
+          <button class="btn btn-sm btn-success w-100" [disabled]="NewItems.length<1">Guardar Catálogo</button>
+        </div>
+      </div>
+      <div class="row gx-1 mt-1" [hidden]="NewItems.length<1">
+        <div class="col-12">
+          <table class="table table-dark table-striped table-bordered">
+            <thead>
+              <tr class="text-center lh-1">
+                <th class="px-0 py-1">Código</th>
+                <th class="px-0 py-1">SKU</th>
+                <th class="px-0 py-1">EAN</th>
+                <th class="px-0 py-1">Descripción</th>
+                <th class="px-0 py-1">N° Parte</th>
+                <th class="px-0 py-1">Unidad Min.</th>
+                <th class="px-0 py-1">SNP</th>
+                <th class="px-0 py-1">Categoria</th>
+                <th class="px-0 py-1">Eliminar</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (Item of NewItems; track Item) {
+                <tr class="text-center lh-1">
+                  <td class="px-0 py-2">{{Item.Code}}</td>
+                  <td class="px-0 py-2">{{Item.SKU}}</td>
+                  <td class="px-0 py-2">{{Item.EAN}}</td>
+                  <td class="px-0 py-2">{{Item.Description}}</td>
+                  <td class="px-0 py-2">{{Item.PartNumber}}</td>
+                  <td class="px-0 py-2">{{Item.UnitOfMeasurement}}</td>
+                  <td class="px-0 py-2">{{Item.SNP}}</td>
+                  <td class="px-0 py-2">{{Item.Category}}</td>
+                  <td class="px-0 py-1">
+                    <button class="btn btn-sm btn-danger m-0 py-0" (click)="RemoveMaterialOrProductItem(Item)">
+                      <i class="bi bi-trash-fill"></i>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </form>
+  </section>
+  <section id="Packing Material" [hidden]="!PackingMaterialSectionBand">
+    <form [formGroup]="NewPackaingMaterialForm" (ngSubmit)="OnSubmitCatalogPackingMaterials()">
+      <div class="row gx-1">
+        <div class="col-5">
+          <label for="Descriptión" class="form-label">Descripción</label>
+          <input id="Descriptión" type="text" formControlName="Description" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-2">
+          <label for="MaterialType" class="form-label">Tipo de Material</label>
+          <select name="" id="MaterialType" formControlName="MaterialType" class="form-select form-select-sm w-100">
+            <option value="" selected disabled>Selecciona una opción</option>
+            <option value="Wood">Madera</option>
+            <option value="Cardboard">Carton</option>
+            <option value="Polypropylene">Polipropileno</option>
+            <option value="VCI">VCI</option>
+            <option value="Plastic">Plastico</option>
+            <option value="Others">Otros</option>
+          </select>
+        </div>
+        <div class="col-1">
+          <label for="UnitCost" class="form-label">Costo Unitario</label>
+          <div class="input-group">
+            <span class="input-group-text m-0 px-2 py-0">
+              <i class="bi bi-coin"></i>
+            </span>
+            <input id="UnitCost" type="number" formControlName="UnitCost" class="form-control form-control-sm">
+          </div>
+        </div>
+        <div class="col-2">
+          <label for="Currency" class="form-label">Moneda</label>
+          <select name="" id="Currency" formControlName="Currency" class="form-select form-select-sm w-100">
+            <option value="" selected disabled>Selecciona una opción</option>
+            <option value="MXN">Pesos Mexicanos</option>
+            <option value="USD">Dolar Estadounidense</option>
+          </select>
+        </div>
+        <div class="col-1">
+          <label for="DeliveryTime" class="form-label">Tiempo de Entrega (Días)</label>
+          <input id="DeliveryTime" type="number" min="1" formControlName="DeliveryTime" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="ControlCode" class="form label">Código de Control</label>
+          <input id="ControlCode" type="text" formControlName="Code" class="form-control form-control-sm w-100" readonly>
+        </div>
+      </div>
+      <div class="row gx-1 mt-1">
+        <div class="col-6">
+          <button type="button" class="btn btn-sm btn-primary w-100" [disabled]="NewPackaingMaterialForm.invalid" (click)="AddPackingMaterialToList()">Añadir Item</button>
+        </div>
+        <div class="col-6">
+          <button class="btn btn-sm btn-success w-100" [disabled]="NewPackingMaterials.length<1">Guardar Catálogo</button>
+        </div>
+      </div>
+    </form>
+    <div class="row gx-1 mt-1" [hidden]="NewPackingMaterials.length<1">
+      <div class="col-12">
+        <table class="table table-dark table-striped table-bordered">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1">Código</th>
+              <th class="px-0 py-1">Descripción</th>
+              <th class="px-0 py-1">Tipo de Material</th>
+              <th class="px-0 py-1">Costo Unitario</th>
+              <th class="px-0 py-1">Tiempo de Entrega (Días)</th>
+              <th class="px-0 py-1">Eliminar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (Packaging of NewPackingMaterials; track Packaging) {
+              <tr class="text-center lh-1">
+                <td class="px-0 py-2">{{Packaging.Code}}</td>
+                <td class="px-0 py-2">{{Packaging.Description}}</td>
+                <td class="px-0 py-2">{{Packaging.MaterialType}}</td>
+                <td class="px-0 py-2">{{Packaging.UnitCost.valueOf()| currency:Packaging.Currency:'symbol'}}</td>
+                <td class="px-0 py-2">{{Packaging.DeliveryTime}}</td>
+                <td class="px-0 py-1">
+                  <button class="btn btn-sm btn-danger m-0 py-0" (click)="RemovePackingMaterialItem(Packaging)">
+                    <i class="bi bi-trash-fill"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section id="Empty Equipment" [hidden]="!EmptyEquipmentSectionBand">
+    <form [formGroup]="NewEmptyEquipmentForm" (ngSubmit)="OnSubmitEmptyEquipments()">
+      <div class="row gx-1">
+        <div class="col-5">
+          <label for="Description" class="form-label">Descripción</label>
+          <input id="Description" type="text" formControlName="Description" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="Name" class="form-label">Nombre (Abreviación)</label>
+          <input id="Name" type="text" formControlName="Name" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-2">
+          <label for="EquipmentType" class="form-label">Tipo de Equipo Vacio</label>
+          <select name="" id="EquipmentType" formControlName="EquipmentType" class="form-select form-select-sm w-100">
+            <option value="" selected disabled>Selecciona una opción</option>
+            <option value="Metal">Metal</option>
+            <option value="Cardboard">Carton</option>
+            <option value="Plastic">Plastico</option>
+          </select>
+          <!-- <input id="" type="text" class="form-control form-control-sm w-100"> -->
+        </div>
+        <div class="col-2">
+          <label for="Classification" class="form-label">Clasificación</label>
+          <select name="" id="Classification" formControlName="Classification" class="form-select form-select-sm w-100">
+            <option value="" selected disabled>Selecciona una opción</option>
+            <option value="Origin">Origen</option>
+            <option value="Destination">Destino</option>
+            <option value="Both">Ambos</option>
+          </select>
+          <!-- <input id="" type="text" class="form-control form-control-sm w-100"> -->
+        </div>
+        <div class="col-2">
+          <label for="Code" class="form-label">Código de Control</label>
+          <input id="Code" type="text" formControlName="Code" class="form-control form-control-sm w-100" readonly>
+        </div>
+      </div>
+      <div class="row gx-1 mt-1">
+        <div class="col-6">
+          <button type="button" class="btn btn-sm btn-primary w-100" [disabled]="NewEmptyEquipmentForm.invalid" (click)="AddEmptyEquipmetnToList()">Añadir Item</button>
+        </div>
+        <div class="col-6">
+          <button type="submit" class="btn btn-sm btn-success w-100" [disabled]="NewEmptyEquipment.length<1">Guardar Catálogo</button>
+        </div>
+      </div>
+    </form>
+    <div class="row gx-1 mt-1" [hidden]="NewEmptyEquipment.length<1">
+      <div class="col-12">
+        <table class="table table-dark table-striped table-bordered">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1">Código</th>
+              <th class="px-0 py-1">Descripción</th>
+              <th class="px-0 py-1">Nombre</th>
+              <th class="px-0 py-1">Tipo</th>
+              <th class="px-0 py-1">Clasificación</th>
+              <th class="px-0 py-1">Eliminar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (Empty of NewEmptyEquipment; track Empty) {
+              <tr class="text-center lh-1">
+                <td class="px-0 py-2">{{Empty.Code}}</td>
+                <td class="px-0 py-2">{{Empty.Description}}</td>
+                <td class="px-0 py-2">{{Empty.Name}}</td>
+                <td class="px-0 py-2">{{Empty.EquipmentType}}</td>
+                <td class="px-0 py-2">{{Empty.Classification}}</td>
+                <td class="px-0 py-1">
+                  <button class="btn btn-sm btn-danger m-0 py-0" (click)="RemoveEmptyEquipmentItem(Empty)">
+                    <i class="bi bi-trash-fill"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section id="Locations" [hidden]="!LocationsSectionBand">
+    <form [formGroup]="NewLocationsForm">
+      <div class="row gx-1">
+        <div class="col-3">
+          <label for="Name" class="form-label">Nombre Ubicación</label>
+          <input id="Name" type="text" formControlName="Name" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-3">
+          <label for="Type" class="form-label">Tipo Ubicación</label>
+          <!-- <input id="Type" type="text" formControlName="Type" class="form-control form-control-sm w-100"> -->
+          <select name="" id="Type" formControlName="Type" class="form-select form-select-sm">
+            <option value="" selected disabled>Selecciona una opción</option>
+            <option value="Fixed">Fija</option>
+            <option value="Exceeded">Excedente</option>
+            <option value="High-Value">Alto Valor</option>
+            <option value="General">General</option>
+            <option value="QHold">QHold</option>
+          </select>
+        </div>
+        <div class="col-1">
+          <label for="Max" class="form-label">Maximo</label>
+          <div class="input-group">
+            <span class="input-group-text px-2 py-0">
+              <input type="checkbox" class="form-check-input m-0" (change)="SelectMax()" [checked]="MaxSelecte">
+            </span>
+            <input id="Max" type="text" formControlName="Max" class="form-control form-control-sm">
+          </div>
+        </div>
+        <div class="col-1">
+          <label for="Min" class="form-label">Minimo</label>
+          <div class="input-group">
+            <span class="input-group-text px-2 py-0">
+              <input type="checkbox" class="form-check-input m-0" (change)="SelectMin()" [checked]="MinSelecte">
+            </span>
+            <input id="Min" type="text" formControlName="Min" class="form-control form-control-sm">
+          </div>
+        </div>
+        <div class="col-2">
+          <label for="Zone" class="form-label">Zona</label>
+          <input id="Zone" type="text" formControlName="Zone" class="form-control form-control-sm w-100" placeholder="NAVE A">
+        </div>
+        <div class="col-2">
+          <label for="Category" class="form-label">Categoria</label>
+          <input id="Category" type="text" formControlName="Category" class="form-control form-control-sm w-100">
+        </div>
+      </div>
+      <div class="row gx-1 mt-1">
+        <div class="col-6">
+          <button class="btn btn-sm btn-primary w-100" [disabled]="NewLocationsForm.invalid" (click)="AddLocationsToList()">Añadir Ubicación</button>
+        </div>
+        <div class="col-6">
+          <button class="btn btn-sm btn-success w-100" [disabled]="NewLocations.length<1" (click)="OnSubmitLocations()">Guardar Catálogo</button>
+        </div>
+      </div>
+    </form>
+    <div class="row gx-1 mt-1" [hidden]="NewLocations.length<1">
+      <table class="table table-dark table-striped table-bordered">
+        <thead>
+          <tr class="text-center lh-1">
+            <th class="px-0 py-1">Nombre Ubicación</th>
+            <th class="px-0 py-1">Tipo Ubicación</th>
+            <th class="px-0 py-1">Maximo</th>
+            <th class="px-0 py-1">Minimo</th>
+            <th class="px-0 py-1">Zona</th>
+            <th class="px-0 py-1">Categoria</th>
+            <th class="px-0 py-1">Eliminar</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (Location of NewLocations; track Location) {
+            <tr class="text-center lh-1">
+              <td class="px-0 py-2">{{Location.Name}}</td>
+              <td class="px-0 py-2">{{Location.Type}}</td>
+              <td class="px-0 py-2">{{Location.MaxBand ? Location.Max : "N/A"}}</td>
+              <td class="px-0 py-2">{{Location.MinBand ? Location.Min : "N/A"}}</td>
+              <td class="px-0 py-2">{{Location.Zone}}</td>
+              <td class="px-0 py-2">{{Location.Category}}</td>
+              <td class="px-0 py-1">
+                <button class="btn btn-sm btn-danger m-0 py-0" (click)="RemoveLocationItem(Location)">
+                  <i class="bi bi-trash-fill"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+
+<!-- Catalog Item Detail Modal -->
+<div class="modal fade" id="DetailModal" data-bs-backdrop="static" data-bs-theme="dark" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Detalles</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="CustomerD" class="form-label fw-bold">Cliente</label>
+            <input id="CustomerD" type="text" class="form-control form-control-sm w-100" [value]="Customer.ShortName">
+          </div>
+          <div class="col-2">
+            <label for="SKUD" class="form-label fw-bold">SKU</label>
+            <input id="SKUD" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.SKU">
+          </div>
+          <div class="col-2">
+            <label for="EAND" class="form-label fw-bold">EAN</label>
+            <input id="EAND" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.EAN">
+          </div>
+          <div class="col-2">
+            <label for="DescriptionD" class="form-label fw-bold">Descripción</label>
+            <input id="DescriptionD" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.Description">
+          </div>
+          <div class="col-2">
+            <label for="PartNumberD" class="form-label fw-bold">N°. Parte</label>
+            <input id="PartNumberD" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.PartNumber">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="SNP" class="form-label fw-bold">SNP</label>
+            <input id="SNP" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.SNP">
+          </div>
+          <div class="col-2">
+            <label for="ExpirationDate" class="form-label fw-bold">Fecha Exp.</label>
+            <input id="ExpirationDate" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.ExpirationDate?'Se Requiere':'No Requerido'">
+          </div>
+          <div class="col-2">
+            <label for="ManufactureDate" class="form-label fw-bold">Fecha Prod.</label>
+            <input id="ManufactureDate" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.ManufactureDate?'Se Requiere':'No Requerido'">
+          </div>
+          <div class="col-2">
+            <label for="IMMEX" class="form-label fw-bold">IMMEX</label>
+            <input id="IMMEX" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.IMMEX?'Mat. IMMEX':'Mat. Nacional'">
+          </div>
+          <div class="col-2">
+            <label for="Weight" class="form-label fw-bold">Peso</label>
+            <input id="Weight" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.Weight?'Se Requiere':'No Requerido'">
+          </div>
+          <div class="col-2">
+            <label for="Lot" class="form-label fw-bold">Lote</label>
+            <input id="Lot" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.Lot?'Se Requiere':'No Requerido'">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="Invoice" class="form-label fw-bold">Factura</label>
+            <input id="Invoice" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.Invoice?'Se Requiere':'No Requerido'">
+          </div>
+          <div class="col-2">
+            <label for="Status" class="form-label fw-bold">Estatus</label>
+            <input id="Status" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.Status">
+          </div>
+          <div class="col-2">
+            <label for="Equivalent" class="form-label fw-bold">Equivalente</label>
+            <input id="Equivalent" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.Equivalent">
+          </div>
+          <div class="col-3">
+            <label for="TareWeight" class="form-label fw-bold">Tare</label>
+            <input id="TareWeight" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.TareWeight">
+          </div>
+          <div class="col-3">
+            <label for="WeightUnit" class="form-label fw-bold">Unidad de Peso</label>
+            <input id="WeightUnit" type="text" class="form-control form-control-sm w-100" [value]="SelectedItem.WeightUnit">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="Close" type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Catalog Item Detail Modal -->
+
+<!-- Packaging Material Modal -->
+<div class="modal fade" id="PackagingMaterialsModal" data-bs-backdrop="static" data-bs-theme="dark" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Materiales de Empaque</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body container-fluid">
+        <form [formGroup]="ItemPackagingMaterialForm">
+          <div class="row gx-1">
+            <div class="col-6">
+              <label for="Description" class="form-label">Descripción</label>
+              <select name="" id="Description" formControlName="Description" class="form-select form-select-sm w-100" (change)="SelectPackingMaterial()">
+                <option value="" selected disabled>Selecciona una opción</option>
+                @for (Packing of DeployPackingMaterial; track Packing) {
+                  <option value="{{Packing.Description}}">{{Packing.Description}}</option>
+                }
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="RequiredAmount" class="form-label">Cantidad Utilizada</label>
+              <input id="RequiredAmount" type="number" min="1" formControlName="RequiredAmount" class="form-control form-control-sm w-100">
+            </div>
+            <div class="col-3">
+              <label for="ID" class="form-label">ID</label>
+              <input id="ID" type="text" formControlName="ID" class="form-control form-control-sm w-100" readonly>
+            </div>
+            <div class="col-1">
+              <label for="" class="form-label">&nbsp;</label>
+              <button type="button" class="btn btn-sm btn-primary w-100" [disabled]="ItemPackagingMaterialForm.invalid" (click)="AddPackingToList()">Agregar</button>
+            </div>
+          </div>
+        </form>
+        <div class="row gx-1" [hidden]="PackagingMaterial.length<1">
+          <div class="col-12">
+            <table class="table table-dark table-striped table-bordered">
+              <thead>
+                <tr class="text-center lh-1">
+                  <th class="px-0 py-1">Descripción</th>
+                  <th class="px-0 py-1">Centidad Utilizada</th>
+                  <th class="px-0 py-1">ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (Packaging of PackagingMaterial; track Packaging) {
+                  <tr class="text-center lh-1">
+                    <td class="px-0">{{Packaging.Description}}</td>
+                    <td class="px-0">{{Packaging.RequiredAmount}}</td>
+                    <td class="px-0">{{Packaging.ID}}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="Save" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Packaging Material Modal -->
+
+<!-- Empty Equipment Modal -->
+<div class="modal fade" id="EmptyEquipmentModal" data-bs-backdrop="static" data-bs-theme="dark" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Equipo Vacio</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body container-fluid">
+        <form [formGroup]="ItemEmptyEquipmentForm">
+          <div class="row gx-1">
+            <div class="col-6">
+              <label for="Description" class="form-label">Descripción</label>
+              <select name="" id="Description" formControlName="Description" class="form-select form-select-sm w-100" (change)="SelectEmptyEquipment()">
+                <option value="" selected disabled>Selecciona una opción</option>
+                @for (Empty of DeployEmptyEquipment; track Empty) {
+                  <option value="{{Empty.Description}}">{{Empty.Description}}</option>
+                }
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="RequiredAmount" class="form-label">Cantidad Utilizada</label>
+              <input id="RequiredAmount" type="number" min="1" formControlName="RequiredAmount" class="form-control form-control-sm w-100">
+            </div>
+            <div class="col-3">
+              <label for="ID" class="form-label">ID</label>
+              <input id="ID" type="text" formControlName="ID" class="form-control form-control-sm w-100" readonly>
+            </div>
+            <div class="col-1">
+              <label for="" class="form-label">&nbsp;</label>
+              <button type="button" class="btn btn-sm btn-primary w-100" [disabled]="ItemEmptyEquipmentForm.invalid" (click)="AddEmptyToList()">Agregar</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="row gx-1" [hidden]="EmptyEquipment.length<1">
+          <div class="col-12">
+            <table class="table table-dark table-striped table-bordered">
+              <thead>
+                <tr class="text-center lh-1">
+                  <th class="px-0 py-1">Descripción</th>
+                  <th class="px-0 py-1">Centidad Utilizada</th>
+                  <th class="px-0 py-1">ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (Empty of EmptyEquipment; track Empty) {
+                  <tr class="text-center lh-1">
+                    <td class="px-0">{{Empty.Description}}</td>
+                    <td class="px-0">{{Empty.RequiredAmount}}</td>
+                    <td class="px-0">{{Empty.ID}}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="Save" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Empty Equipment Modal -->
+
+<!-- File Modal -->
+<div class="modal fade" id="FileModal" data-bs-backdrop="static" data-bs-theme="dark" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Mediante Archivo</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="input-group">
+            <input type="file" class="form-control form-control-sm w-75" name="myfile" (change)="OnChange($event)">
+            <select name="" id="" class="form-select form-select-sm w-25" #FileType>
+              <option value="1">Materiales o Productos</option>
+              <option value="2" disabled>Material de Empaque</option>
+              <option value="3" disabled>Equipo Vacio</option>
+              <option value="4">Ubicaciones</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="Save" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" (click)="UploadFile(FileType.value)">Cargar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- File Modal -->

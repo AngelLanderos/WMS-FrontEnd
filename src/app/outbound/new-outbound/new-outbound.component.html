@@ -1,0 +1,410 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Nueva Salida</h5>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5">
+      <div class="input-group">
+        <span class="input-group-text px-2 py-0">
+          <label for="Date" class="form-label">Fecha Salida</label>
+        </span>
+        <input id="Date" type="date" class="form-control form-control-sm" [readOnly]="User.Role.valueOf() > 6 && User.Role.valueOf() !== 8 && User.Role.valueOf() !== 12" [(ngModel)]="OutboundDate">
+        <span class="input-group-text px-2 py-0">
+          <label for="InboundFolio" class="form-label">Folio Salida</label>
+        </span>
+        <input id="InboundFolio" type="text" class="form-control form-control-sm" readonly [(ngModel)]="OutboundFolio">
+      </div>
+    </div>
+  </div>
+  <form [formGroup]="OutboundForm">
+    <div class="row gx-1">
+      <div class="col-3">
+        <input type="text" formControlName="Container" class="form-control form-control-sm w-100 text-uppercase" placeholder="Contenedor / Caja" (change)="ValidateContainer()">
+      </div>
+      <div class="col-9">
+        <input type="text" formControlName="QRPallet" class="form-control form-control-sm w-100" placeholder="QR de Etiqueta de Pallet" (change)="GetInventoryPerPallet()">
+      </div>
+    </div>
+  </form>
+  <div class="row gx-1 mt-1" [hidden]="Inventory.length<1">
+    <div class="col-12">
+      <h6>Inventario de Pallet</h6>
+    </div>
+    <div class="col-12">
+      <table class="table table-dark table-striped table-bordered">
+        <thead>
+          <tr class="text-center lh-1">
+            <th class="px-0 py-1">Contenedor</th>
+            <th class="px-0 py-1">SKU</th>
+            <th class="px-0 py-1">EAN</th>
+            <th class="px-0 py-1">Descripción</th>
+            <th class="px-0 py-1">N° Parte</th>
+            <th class="px-0 py-1">RAN</th>
+            <th class="px-0 py-1">N° Pallet</th>
+            <th class="px-0 py-1">Lote</th>
+            <th class="px-0 py-1">Serial</th>
+            <th class="px-0 py-1">Total</th>
+            <th class="px-0 py-1">UOM</th>
+            <th class="px-0 py-1">Seleccionar</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (Inventory of Inventory; track Inventory._id) {
+            <tr class="text-center lh-1">
+              <td class="px-0">{{Inventory.Container}}</td>
+              <td class="px-0">{{Inventory.SKU}}</td>
+              <td class="px-0">{{Inventory.EAN}}</td>
+              <td class="px-0">{{Inventory.Description}}</td>
+              <td class="px-0">{{Inventory.PartNumber}}</td>
+              <td class="px-0">{{Inventory.RAN}}</td>
+              <td class="px-0">{{Inventory.UserPalletNumber}}</td>
+              <td class="px-0">{{Inventory.Lot}}</td>
+              <td class="px-0">{{Inventory.SerialNumber}}</td>
+              <td class="px-0">{{Inventory.Stock}}</td>
+              <td class="px-0">{{Inventory.UnitOfMeasurement}}</td>
+              <td class="m-0 p-1">
+                <button class="btn btn-sm btn-secondary m-0 py-0" data-bs-toggle="modal" data-bs-target="#InventoryDetailModal" (click)="SelecteOneInventoryItem(Inventory)" [disabled]="Inventory.Stock<1">
+                  <i class="bi bi-check2-circle"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1" [hidden]="NewOutbounds.length<1">
+    <div class="col-12">
+      <h6>Items de Salida</h6>
+    </div>
+    <div class="col-12">
+      <button id="EndOutbound" class="btn btn-sm btn-success w-100" [disabled]="NewOutbounds.length<1" (click)="EndOutbound()">Terminar Salida</button>
+    </div>
+    <div class="col-12 mt-1">
+      <table class="table table-dark table-striped table-bordered">
+        <thead>
+          <tr class="text-center lh-1">
+            <th class="px-0 py-1">Fecha Salida</th>
+            <th class="px-0 py-1">Contenedor</th>
+            <th class="px-0 py-1">SKU</th>
+            <th class="px-0 py-1">EAN</th>
+            <th class="px-0 py-1">Descripción</th>
+            <th class="px-0 py-1">N° Parte</th>
+            <th class="px-0 py-1">RAN</th>
+            <th class="px-0 py-1">N° Pallet</th>
+            <th class="px-0 py-1">Lote</th>
+            <th class="px-0 py-1">Serial</th>
+            <th class="px-0 py-1">Total</th>
+            <th class="px-0 py-1">UOM</th>
+            <th class="px-0 py-1">Detalles</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (New of NewOutbounds; track New) {
+            <tr class="text-center lh-1">
+              <td class="px-0">{{FormatingStringToDate(New.OutboundDate)}}</td>
+              <td class="px-0">{{New.Container}}</td>
+              <td class="px-0">{{New.SKU}}</td>
+              <td class="px-0">{{New.EAN}}</td>
+              <td class="px-0">{{New.Description}}</td>
+              <td class="px-0">{{New.PartNumber}}</td>
+              <td class="px-0">{{New.RAN}}</td>
+              <td class="px-0">{{New.UserPalletNumber}}</td>
+              <td class="px-0">{{New.Lot}}</td>
+              <td class="px-0">{{New.SerialNumber}}</td>
+              <td class="px-0">{{New.TotalQuantity}}</td>
+              <td class="px-0">{{New.UnitOfMeasurement}}</td>
+              <td class="m-0 p-1">
+                <button class="btn btn-sm btn-secondary m-0 py-0" data-bs-toggle="modal" data-bs-target="#OutboundDetailModal" (click)="SelecteOneOutboundItem(New)">
+                  <i class="bi bi-three-dots"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Inventory Detail Modal -->
+<div class="modal fade" id="InventoryDetailModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Detalle de Inventario</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form [formGroup]="OneInventoryItemForm" (ngSubmit)="AddToOutbound()">
+        <div class="modal-body">
+          <div class="row gx-1">
+            <div class="col-2">
+              <label for="Container" class="form-label">Contenedor</label>
+              <input id="Container" type="text" formControlName="Container" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-1">
+              <label for="SKU" class="form-label">SKU</label>
+              <input id="SKU" type="text" formControlName="SKU" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-2">
+              <label for="EAN" class="form-label">EAN</label>
+              <input id="EAN" type="text" formControlName="EAN" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-4">
+              <label for="Description" class="form-label">Descripción</label>
+              <input id="Description" type="text" formControlName="Description" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-2">
+              <label for="PartNumber" class="form-label">N° Parte</label>
+              <input id="PartNumber" type="text" formControlName="PartNumber" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-1">
+              <label for="UserPalletNumber" class="form-lable">N° Pallet</label>
+              <input id="UserPalletNumber" type="text" formControlName="PalletNumber" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+          </div>
+        
+          <div class="row gx-1">
+            <div class="col-2">
+              <label for="Equivalent" class="form-label">Equivalente</label>
+              <input id="Equivalent" type="text" formControlName="Equivalent" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-1">
+              <label for="RAN" class="form-lable">RAN</label>
+              <input id="RAN" type="text" formControlName="RAN" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-1">
+              <label for="SNP" class="form-label">SNP</label>
+              <input id="SNP" type="text" formControlName="SNP" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-2">
+              <label for="Invoice" class="form-lable">Factura</label>
+              <input id="Invoice" type="text" formControlName="Invoice" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-2">
+              <label for="SerialNumber" class="form-lable">N° Serial</label>
+              <input id="SerialNumber" type="text" formControlName="SerialNumber" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-2">
+              <label for="Origin" class="form-lable">Origen</label>
+              <input id="Origin" type="text" formControlName="Origin" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-2">
+              <label for="Destination" class="form-lable">Destino</label>
+              <input id="Destination" type="text" formControlName="Destination" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+          </div>
+        
+          <div class="row gx-1">
+            <div class="col-1">
+              <label for="Lot" class="form-lable">Lote</label>
+              <input id="Lot" type="text" formControlName="Lot" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-2">
+              <label for="PackingList" class="form-lable">Packing List</label>
+              <input id="PackingList" type="text" formControlName="PackingList" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            
+            <div class="col-1">
+              <label for="InitWeight" class="form-lable">Peso Inicial</label>
+              <input id="InitWeight" type="text" formControlName="InitWeight" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-1">
+              <label for="TareWeight" class="form-lable">Peso Tara</label>
+              <input id="TareWeight" type="text" formControlName="TareWeight" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-1">
+              <label for="FinalWeight" class="form-lable">Peso Final</label>
+              <input id="FinalWeight" type="text" formControlName="FinalWeight" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-2">
+              <label for="ManufactureDate" class="form-lable">Fecha Prod.</label>
+              <input id="ManufactureDate" type="text" formControlName="ManufatureDate" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-2">
+              <label for="ExpirationDate" class="form-lable">Fecha Exp.</label>
+              <input id="ExpirationDate" type="text" formControlName="ExpirationDate" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-2">
+              <label for="ExpirtionDateAlert" class="form-lable">Alerta Fecha Exp.</label>
+              <input id="ExpirtionDateAlert" type="text" formControlName="ExpirationDateAlert" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+          </div>
+        
+          <div class="row gx-1">
+            <div class="col-2">
+              <label for="ItemBlockingByExpirationDate" class="form-lable">Fecha Bloq.</label>
+              <input id="ItemBlockingByExpirationDate" type="text" formControlName="ItemBlockingByExpiration" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-2">
+              <label for="PurchaseOrder" class="form-lable">OC.</label>
+              <input id="PurchaseOrder" type="text" formControlName="PurchaseOrder" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-2">
+              <label for="IMMEX" class="form-lable">IMMEX</label>
+              <input id="IMMEX" type="text" formControlName="IMMEX" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-3">
+              <label for="JOB" class="form-lable">JOB</label>
+              <input id="JOB" type="text" formControlName="JOB" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-3">
+              <label for="CDN" class="form-lable">Pedimento</label>
+              <input id="CDN" type="text" formControlName="CDN" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+          </div>
+        
+          <div class="row gx-1">
+            <div class="col-6">
+              <label for="Stock" class="form-lable">Stock</label>
+              <input id="Stock" type="number" formControlName="Stock" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-6">
+              <label for="Stock" class="form-lable">Cantidad Para Salida</label>
+              <input id="Stock" type="number" formControlName="QuantityForOutbound" [max]="OneInventoryItem.Stock" class="form-control form-control-sm w-100 text-center">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-sm btn-success" data-bs-dismiss="modal" [disabled]="OneInventoryItemForm.invalid">Agregar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Outbound Detail Modal -->
+<div class="modal fade" id="OutboundDetailModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Detalle de Inventario</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="Container" class="form-label">Contenedor</label>
+            <input id="Container" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.Container">
+          </div>
+          <div class="col-1">
+            <label for="SKU" class="form-label">SKU</label>
+            <input id="SKU" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.SKU">
+          </div>
+          <div class="col-2">
+            <label for="EAN" class="form-label">EAN</label>
+            <input id="EAN" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.EAN">
+          </div>
+          <div class="col-4">
+            <label for="Description" class="form-label">Descripción</label>
+            <input id="Description" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.Description">
+          </div>
+          <div class="col-2">
+            <label for="PartNumber" class="form-label">N° Parte</label>
+            <input id="PartNumber" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.PartNumber">
+          </div>
+          <div class="col-1">
+            <label for="UserPalletNumber" class="form-lable">N° Pallet</label>
+            <input id="UserPalletNumber" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.UserPalletNumber">
+          </div>
+        </div>
+      
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="Equivalent" class="form-label">Equivalente</label>
+            <input id="Equivalent" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.Equivalent === '' ? 'N/A' : OneOutboundItem.Equivalent">
+          </div>
+          <div class="col-1">
+            <label for="RAN" class="form-lable">RAN</label>
+            <input id="RAN" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.RAN">
+          </div>
+          <div class="col-1">
+            <label for="SNP" class="form-label">SNP</label>
+            <input id="SNP" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.SNP">
+          </div>
+          <div class="col-2">
+            <label for="Invoice" class="form-lable">Factura</label>
+            <input id="Invoice" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.Invoice">
+          </div>
+          <div class="col-2">
+            <label for="SerialNumber" class="form-lable">N° Serial</label>
+            <input id="SerialNumber" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.SerialNumber">
+          </div>
+          <div class="col-2">
+            <label for="Origin" class="form-lable">Origen</label>
+            <input id="Origin" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.Origin">
+          </div>
+          <div class="col-2">
+            <label for="Destination" class="form-lable">Destino</label>
+            <input id="Destination" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.Destination">
+          </div>
+        </div>
+      
+        <div class="row gx-1">
+          <div class="col-1">
+            <label for="Lot" class="form-lable">Lote</label>
+            <input id="Lot" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.Lot">
+          </div>
+          <div class="col-2">
+            <label for="PackingList" class="form-lable">Packing List</label>
+            <input id="PackingList" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.PackingList">
+          </div>
+          
+          <div class="col-1">
+            <label for="InitWeight" class="form-lable">Peso Inicial</label>
+            <input id="InitWeight" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.WeightUnit === 'N/A' ? 0 : (OneOutboundItem.Weight.valueOf() + OneOutboundItem.TareWeight.valueOf()) + OneOutboundItem.WeightUnit.valueOf()">
+          </div>
+          <div class="col-1">
+            <label for="TareWeight" class="form-lable">Peso Tara</label>
+            <input id="TareWeight" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.WeightUnit === 'N/A' ? 0 : OneOutboundItem.TareWeight.valueOf() + OneOutboundItem.WeightUnit.valueOf()">
+          </div>
+          <div class="col-1">
+            <label for="FinalWeight" class="form-lable">Peso Final</label>
+            <input id="FinalWeight" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.WeightUnit === 'N/A' ? 0 : OneOutboundItem.Weight.valueOf() + OneOutboundItem.WeightUnit.valueOf()">
+          </div>
+          <div class="col-2">
+            <label for="ManufactureDate" class="form-lable">Fecha Prod.</label>
+            <input id="ManufactureDate" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.ManufatureDate">
+          </div>
+          <div class="col-2">
+            <label for="ExpirationDate" class="form-lable">Fecha Exp.</label>
+            <input id="ExpirationDate" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.ExpirationDate">
+          </div>
+          <div class="col-2">
+            <label for="PurchaseOrder" class="form-lable">OC.</label>
+            <input id="PurchaseOrder" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.PurchaseOrder">
+          </div>
+        </div>
+      
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="IMMEX" class="form-lable">IMMEX</label>
+            <input id="IMMEX" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.IMMEX ? 'Activo' : 'Inactivo'">
+          </div>
+          <div class="col-3">
+            <label for="JOB" class="form-lable">JOB</label>
+            <input id="JOB" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.JOB">
+          </div>
+          <div class="col-3">
+            <label for="CDN" class="form-lable">Pedimento</label>
+            <input id="CDN" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.CDN">
+          </div>
+          <div class="col-4">
+            <label for="Stock" class="form-lable">Cantidad</label>
+            <input id="Stock" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="OneOutboundItem.TotalQuantity.valueOf()+ ' '+ OneOutboundItem.UnitOfMeasurement.valueOf()">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

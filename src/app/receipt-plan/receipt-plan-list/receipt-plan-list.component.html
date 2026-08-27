@@ -1,0 +1,90 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Plan de Recibos (ASN)</h5>
+      <!-- <button id="Settings" type="button" class="btn btn-sm btn-secondary py-0 px-1 ms-2" data-bs-toggle="modal" data-bs-target="#SettingsModal"><i class="bi bi-gear-fill"></i></button> -->
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel="" id="Container"></pagination-controls>
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="6">6</option>
+            <option value="12">12</option>
+            <option value="18">18</option>
+            <option value="24">24</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <div class="col-12">
+      <button id="Add" class="btn btn-sm w-100" routerLink="/ReceiptPlan/NewReceiptPlan"><i class="bi bi-plus-circle-fill"></i> Nuevo ASN</button>
+    </div>
+  </div>
+  <div class="row mt-1 g-2">
+    @for (ASN of ReceiptPlansByWarehouseAndCustomer | filter:busqueda | paginate: { id:'Container',itemsPerPage:itemsPerPage, currentPage: pages }; track ASN) {
+      <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 col-xxl-2">
+        <div class="card">
+          <h5 class="card-header text-center">
+            {{ASN._id.ASNID}}
+          </h5>
+          <div class="card-body">
+            <div class="row gx-1">
+              <div class="col-12">
+                <h6 class="card-subtitle text-center text-white">{{ASN._id.ASNFolio}}</h6>
+              </div>
+              <div class="col-12 mb-1">
+                <h6 class="card-subtitle text-center text-white">ETA: {{ASN._id.ScheduledReceiptDate | date: 'dd/MM/yyyy':'UTC'}}</h6>
+              </div>
+            </div>
+            <div class="row gx-1">
+              <div class="col-12">
+                <button id="Select" class="btn btn-sm w-100 m-0" (click)="GoToDetails(ASN._id.ASNFolio)">Detalles <i class="bi bi-arrow-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- File Modal -->
+<div class="modal fade" id="FileModal" data-bs-backdrop="static" data-bs-theme="dark" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Mediante Archivo</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <input type="file" class="form-control form-control-sm w-100" name="myfile" (change)="OnChange($event)">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="Save" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" (click)="UploadFile()">Cargar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- File Modal -->

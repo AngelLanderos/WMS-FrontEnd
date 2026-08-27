@@ -1,0 +1,63 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+    <div class="row gx-1">
+        <div class="col-5 d-flex align-items-center justify-content-start">
+          <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <h5>Nuevo Plan de Embarques</h5>
+          <button type="button" class="btn btn-sm btn-secondary py-0 px-1 ms-2" data-bs-toggle="modal" data-bs-target="#SettingsModal"><i class="bi bi-gear-fill"></i></button>
+        </div>
+        <div class="col-2">
+          <h6>{{Customer.ShortName}}</h6>
+        </div>
+        <div class="col-5 row gx-1">
+          <div class="col-6 text-center">
+            <pagination-controls class="my-pagination" (pageChange)="pages[0] = $event" previousLabel="" nextLabel="" id="Container" [hidden]="FilterOption !== '2'"></pagination-controls>
+            <pagination-controls class="my-pagination" (pageChange)="pages[1] = $event" previousLabel="" nextLabel="" id="OtherData" [hidden]="FilterOption === '2'"></pagination-controls>
+          </div>
+          <div class="col-6">
+            <div class="input-group">
+              <span class="input-group-text px-2 py-0">
+                <i class="bi bi-funnel-fill"></i>
+              </span>
+              <select name="" id="InboundFilter" class="form-select form-select-sm" [(ngModel)]="FilterOption">
+                <option value="1">Fechas de Embarque</option>
+                <option value="2">Validación de Facturas</option>
+                <option value="3">Actualización de Factura</option>
+              </select>
+              <span class="input-group-text px-2 py-0">
+                <i class="bi bi-search"></i>
+              </span>
+              <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+            </div>
+          </div>
+        </div>
+    </div>
+    <div class="row gx-1 mt-1">
+        <div class="col-12">
+            <button class="btn btn-sm btn-success w-100" data-bs-toggle="modal" data-bs-target="#FileModal">Cargar Archivo</button>
+        </div>
+    </div>
+</div>
+
+<!-- File Modal -->
+<div class="modal fade" id="FileModal" data-bs-backdrop="static" data-bs-theme="dark" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Mediante Archivo</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <input type="file" class="form-control form-control-sm w-100" name="myfile" (change)="OnChange($event)">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="Save" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" (click)="UploadFile()">Cargar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- File Modal -->

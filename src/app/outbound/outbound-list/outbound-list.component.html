@@ -1,0 +1,137 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Salidas</h5>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-4 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages[0] = $event" previousLabel="" nextLabel="" id="Container" [hidden]="FilterOption !== '2'"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[1] = $event" previousLabel="" nextLabel="" id="OtherData" [hidden]="FilterOption === '2'"></pagination-controls>
+      </div>
+      <div class="col-8">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="6">6</option>
+            <option value="12">12</option>
+            <option value="18">18</option>
+            <option value="24">24</option>
+            <option value="30">30</option>
+            <option value="36">36</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-funnel-fill"></i>
+          </span>
+          <select name="" id="InboundFilter" class="form-select form-select-sm" [(ngModel)]="FilterOption" (change)="GetOutboundsByCustomer()">
+            <option value="1">Fecha</option>
+            <option value="2">Contenedor</option>
+            <option value="3">SKU</option>
+            <option value="4">EAN</option>
+            <option value="5">N°. Parte</option>
+            <option value="6">Factura</option>
+            <option value="7">Lote</option>
+            <option value="8">N°. Serial</option>
+            <option value="9">Packing List</option>
+            <option value="10">Origen</option>
+            <option value="11">Destino</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <div class="col-6">
+      <button id="Add" class="btn btn-sm w-100" routerLink="/Outbound/NewOutbound" [hidden]="User.Role.valueOf()>10 && User.Role.valueOf() !== 12"><i class="bi bi-plus-circle-fill"></i> Registrar Nueva Salida</button>
+    </div>
+    <div class="col-6">
+      <button id="PrintLabels" type="button" class="btn btn-sm w-100" data-bs-toggle="modal" data-bs-target="#StartAndAndDatesForReportingModel">
+        <i class="bi bi-file-bar-graph-fill"></i>
+        Reporte de Salida
+      </button>
+    </div>
+  </div>
+  <div class="row gx-1 gy-1 mt-1">
+    @for (ODOutbound of OtherDataOutbounds | filter:busqueda | paginate: { id:'OtherData',itemsPerPage:itemsPerPage, currentPage: pages[1] }; track ODOutbound) {
+      <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 col-xxl-2" [hidden]="FilterOption === '2'">
+        <div class="card">
+          <h5 class="card-header text-center">
+            {{FilterOption === '1' ? (ODOutbound._id.Data | date :"dd/MM/yyyy":"UTC") : ODOutbound._id.Data}}
+          </h5>
+          <div class="card-body">
+            <div class="row gx-1">
+              <div class="col-12">
+                <button id="Select" class="btn btn-sm btn-secondary w-100 m-0" (click)="GoToDetails(ODOutbound._id.Data)">Detalles <i class="bi bi-arrow-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    @for (COutbound of ContainerOutbounds | filter:busqueda | paginate: { id:'Container',itemsPerPage:itemsPerPage, currentPage: pages[0] }; track COutbound) {
+      <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 col-xxl-2" [hidden]="FilterOption !== '2'">
+        <div class="card">
+          <h5 class="card-header text-center">
+            {{COutbound._id.Container}}
+          </h5>
+          <div class="card-body">
+            <div class="row gx-1">
+              <div class="col-12 mb-1">
+                <h6 class="card-subtitle text-center text-white">{{COutbound._id.OutboundFolio}}</h6>
+              </div>
+              <div class="col-12 mb-1">
+                <h6 class="card-subtitle text-center text-white">{{COutbound._id.OutboundDate | date: 'dd/MM/yyyy':'UTC'}}</h6>
+              </div>
+            </div>
+            <div class="row gx-1">
+              <div class="col-12">
+                <button id="Select" class="btn btn-sm btn-secondary w-100 m-0" (click)="GoToDetails(COutbound._id.OutboundFolio)">Detalles <i class="bi bi-arrow-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Start and End Dates for Reporting Modal -->
+<div class="modal fade" id="StartAndAndDatesForReportingModel" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true" data-bs-theme="dark">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Modal title</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-6">
+            <label for="StartDate" class="form-label">Fecha Inicio</label>
+            <input id="StartDate" type="date" class="form-control form-control-sm w-100" [(ngModel)]="StartDateReport">
+          </div>
+          <div class="col-6">
+            <label for="EndDate" class="form-label">Fecha Termino</label>
+            <input id="EndDate" type="date" class="form-control form-control-sm w-100" [(ngModel)]="EndDateReport">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal" [disabled]="StartDateReport==='' && EndDateReport === '' ? true : false" (click)="GetOutboundsRecordsForASpecificTimePeriod()"><i class="bi bi-download"></i> Descargar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Start and End Dates for Reporting Modal -->

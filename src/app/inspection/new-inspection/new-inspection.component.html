@@ -1,0 +1,105 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1 mb-0">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Nueva Inspección</h5>&nbsp;<h6 id="RequirementName">({{InspectionName}})</h6>
+      <button id="Settings" type="button" class="btn btn-sm btn-secondary py-0 px-1 ms-2" data-bs-toggle="modal" data-bs-target="#InspectionListModal"><i class="bi bi-list-task"></i></button>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages[0] = $event" previousLabel="" nextLabel=""></pagination-controls>
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="ItemsPerPage" class="form-select form-select-sm" [(ngModel)]="ItemsPerPage[0]">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row gx-1">
+    <div class="col-6">
+      <button id="Select" class="btn btn-sm btn-warning w-100" [disabled]="!AllInspectionItemsAreInspected()" (click)="ValidateInspection()"><i class="bi bi-check-circle-fill"></i> Validar</button>
+    </div>
+    <div class="col-6">
+      <button class="btn btn-sm btn-success w-100" [disabled]="!EndInspectionBand" (click)="EndInspection()"><i class="bi bi-bookmark-check-fill"></i> Terminar Inspección</button>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <div class="col-12">
+      <table class="table table-dark table-striped table-bordered">
+        <thead>
+          <tr class="text-center lh-1">
+            <th class="px-0 py-1">SKU</th>
+            <th class="px-0 py-1">EAN</th>
+            <th class="px-0 py-1">Descripción</th>
+            <th class="px-0 py-1">Contenedor</th>
+            <th class="px-0 py-1">Load</th>
+            <th class="px-0 py-1">N° Parte</th>
+            <th class="px-0 py-1">N° Pallet</th>
+            <th class="px-0 py-1">Lote</th>
+            <th class="px-0 py-1">Serial</th>
+            <th class="px-0 py-1">Factura</th>
+            <th class="px-0 py-1">Cant.</th>
+            <th class="px-0 py-1">{{ColumText}}</th>
+            <th class="px-0 py-1" [hidden]="!CommentBand">Obs.</th>
+            <th class="px-0 py-1">OK</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of InspectionItems | filter: busqueda | paginate :{itemsPerPage: ItemsPerPage[0], currentPage: pages[0]}; track $index) {
+            <tr class="text-center lh-1">
+              <td class="px-0 py-2">{{item.SKU}}</td>
+              <td class="px-0 py-2">{{item.EAN}}</td>
+              <td class="px-0 py-2">{{item.Description}}</td>
+              <td class="px-0 py-2">{{item.Container}}</td>
+              <td class="px-0 py-2">{{item.Load}}</td>
+              <td class="px-0 py-2">{{item.PartNumber}}</td>
+              <td class="px-0 py-2">{{item.UserPalletNumber}}</td>
+              <td class="px-0 py-2">{{item.Lot}}</td>
+              <td class="px-0 py-2">{{item.SerialNumber}}</td>
+              <td class="px-0 py-2">{{item.Invoice}}</td>
+              <td class="p-0 m-0">
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="item.InspectedQuantity" [disabled]="InspectionDetails[0].UnitOfMeasurement === 'Pallet' ? InspectionDetails[0].UnitOfMeasurement === 'Pallet' :item.CustomerReference === 'true'" [value]="InspectionDetails[0].UnitOfMeasurement === 'Pallet' ? 1 : 0">
+              </td>
+              <td class="p-0 m-0" [hidden]="InspectionDetails[0].UnitOfMeasurement === 'Pallet'">
+                <input type="date" class="form-control form-control-sm" [(ngModel)]="item.InspectedExpirationDate" [disabled]="item.ExpirationDate === null || item.CustomerReference === 'true'">
+              </td>
+              <td class="p-0 m-0" [hidden]="InspectionDetails[0].UnitOfMeasurement !== 'Pallet'">
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="item.InspectedPalletFolio" [disabled]="item.CustomerReference === 'true'">
+              </td>
+              <th class="px-0 py-1" [hidden]="!CommentBand">{{item.Comment}}</th>
+              <td class="m-0 p-1">
+                <button id="Settings" class="btn btn-sm btn-secondary m-0 py-0" (click)="VerifyItem(item)" [hidden]="InspectionDetails[0].UnitOfMeasurement === 'Pallet'">
+                  <i class="bi bi-check2-circle"></i>
+                </button>
+                <button id="Settings" class="btn btn-sm btn-secondary m-0 py-0" (click)="VerifyPallet(item)" [hidden]="InspectionDetails[0].UnitOfMeasurement !== 'Pallet'">
+                  <i class="bi bi-check2-circle"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

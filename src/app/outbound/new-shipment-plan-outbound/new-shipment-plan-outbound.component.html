@@ -1,0 +1,177 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 row gx-1">
+      <div class="col-6 d-flex align-items-center justify-content-start">
+        <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+          <i class="bi bi-arrow-left"></i>
+        </button>
+        <h5>Nueva Salida (PDE)</h5>
+      </div>
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel=""></pagination-controls>
+      </div>
+    </div>
+    <div class="col-2 d-flex align-items-center justify-content-center">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5">
+      <form [formGroup]="NewOutboundForm">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="" formControlName="itemsPerPage" class="form-select form-select-sm" (change)="ChangeItemsPerPage()">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <label for="Date" class="form-label">F. Salida</label>
+          </span>
+          <input id="Date" type="date" formControlName="OutboundDate" class="form-control form-control-sm" (change)="UpdateOutboundDate()" [readOnly]="User.Role.valueOf() > 6 && User.Role.valueOf() !== 8 && User.Role.valueOf() !== 12">
+          <span class="input-group-text px-2 py-0">
+            <label for="OutboundFolio" class="form-label">F° Salida</label>
+          </span>
+          <input id="OutboundFolio" type="text" formControlName="OutboundFolio" class="form-control form-control-sm" readonly>
+        </div>
+      </form>
+    </div>
+  </div>
+  <form [formGroup]="NewOutboundForm">
+    <div class="row gx-1">
+      <div class="col-2">
+        <label for="Container" class="form-label">Contenedor / Caja</label>
+        <input id="Container" type="text" formControlName="Container" class="form-control form-control-sm w-100 text-uppercase">
+      </div>
+      <div class="col-2">
+        <label for="UnitType" class="form-label">Tipo de Unidad</label>
+        <input id="UnitType" type="text" formControlName="UnitType" class="form-control form-control-sm w-100 text-uppercase">
+      </div>
+      <div class="col-2">
+        <label for="ContainerPlates" class="form-label">Placas Contenedor</label>
+        <input id="ContainerPlates" type="text" formControlName="ContainerPlates" class="form-control form-control-sm w-100 text-uppercase">
+      </div>
+      <div class="col-2">
+        <label for="TruckPlates" class="form-label">Placas Unidad</label>
+        <input id="TruckPlates" type="text" formControlName="TruckPlates" class="form-control form-control-sm w-100 text-uppercase">
+      </div>
+      <div class="col-2">
+        <label for="CarrierLine" class="form-label">Linea Transportista</label>
+        <input id="CarrierLine" type="text" formControlName="CarrierLine" class="form-control form-control-sm w-100">
+      </div>
+      <div class="col-2"
+      ><label for="OperatorName" class="form-label">Nombre del Operador</label>
+        <input id="OperatorName" type="text" formControlName="OperatorName" class="form-control form-control-sm w-100">
+      </div>
+    </div>
+    <div class="row gx-1">
+      <div class="col-6">
+        <label for="OutboundComment" class="form-label">Comentario Salida</label>
+        <input id="OutboundComment" type="text" formControlName="OutboundComment" class="form-control form-control-sm w-100">
+      </div>
+      <div class="col-6">
+        <label for="Invoice" class="form-label">Factura</label>
+        <input id="Invoice" type="text" formControlName="Invoice" class="form-control form-control-sm w-100">
+      </div>
+    </div>
+    <div class="row gx-1 mt-1">
+      <div class="col-6">
+        <button id="Select" class="btn btn-sm w-100" [disabled]="!NewOutboundForm.valid" (click)="UpdateOutboundItems()"><i class="bi bi-arrow-clockwise"></i> Actualizar</button>
+      </div>
+      <div class="col-6">
+        <button class="btn btn-sm btn-success w-100" [disabled]="!EndOutboundBand" (click)="EndOutbound()"><i class="bi bi-bookmark-check-fill"></i> Terminar Salida</button>
+      </div>
+    </div>
+  </form>
+  <div class="row gx-1 mt-1">
+    <div class="col-12">
+      <table class="table table-dark table-striped table-bordered">
+        <thead>
+          <tr id="header" class="text-center lh-1">
+            <th class="px-0 py-1">Fecha</th>
+            <th class="px-0 py-1">OC Cliente</th>
+            <th class="px-0 py-1">Contenedor</th>
+            <th class="px-0 py-1">Load</th>
+            <th class="px-0 py-1">N° Palet</th>
+            <th class="px-0 py-1">SKU</th>
+            <th class="px-0 py-1">EAN</th>
+            <th class="px-0 py-1">N° Parte</th>
+            <th class="px-0 py-1">RAN</th>
+            <th class="px-0 py-1">Descripción</th>
+            <th class="px-0 py-1">N° Serial</th>
+            <th class="px-0 py-1">Lote</th>
+            <th class="px-0 py-1">Factura</th>
+            <th class="px-0 py-1">Peso</th>
+            <th class="px-0 py-1">Expiración</th>
+            <th class="px-0 py-1">SNP</th>
+            <th class="px-0 py-1">Total</th>
+            <th class="px-0 py-1">Comentario</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of NewOutbounds | paginate: {itemsPerPage:itemsPerPage, currentPage: pages}; track $index) {
+            <tr class="text-center lh-1">
+              <td class="px-0 py-2">{{FormatStringDate(item.OutboundDate.valueOf())}}</td>
+              <td class="px-0 py-2">{{item.CustomerPO}}</td>
+              <td class="px-0 py-2">{{item.Container}}</td>
+              <td class="px-0 py-2">{{item.Load}}</td>
+              <td class="px-0 py-2">{{item.UserPalletNumber}}</td>
+              <td class="px-0 py-2">{{item.SKU}}</td>
+              <td class="px-0 py-2">{{item.EAN}}</td>
+              <td class="px-0 py-2">{{item.PartNumber}}</td>
+              <td class="px-0 py-2">{{item.RAN}}</td>
+              <td class="px-0 py-2">{{item.Description}}</td>
+              <td class="px-0 py-2">{{item.SerialNumber}}</td>
+              <td class="px-0 py-2">{{item.Lot}}</td>
+              <td class="px-0 py-2">{{item.Invoice}}</td>
+              <td class="px-0 py-2">{{item.Weight}} {{item.WeightUnit}}</td>
+              <td class="px-0 py-2">{{item.ExpirationDate}}</td>
+              <td class="px-0 py-2">{{item.SNP}}</td>
+              <td class="px-0 py-2">{{item.TotalQuantity}}</td>
+              <td class="px-0 py-1">
+                <button id="Edit" class="btn btn-sm btn-secondary m-0 py-0" data-bs-toggle="modal" data-bs-target="#AddOutboundItemComment" (click)="SetOutboundItem(item)">
+                  <i class="bi bi-plus-circle-fill p-0 m-0"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- Add Outbound Item Comment Modal -->
+<div class="modal fade" id="AddOutboundItemComment" data-bs-backdrop="static" data-bs-theme="dark" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Agregar Comentario</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-12">
+            <label for="Comment" class="form-label">Comentario</label>
+            <div class="input-group">
+              <input id="Comment" type="text" class="form-control form-control-sm" [(ngModel)]="Comment">
+              <span class="input-group-text bg-danger px-2 py-0">
+                <button class="btn btn-sm btn-danger m-0 py-0" [disabled]="OutboundItem.ItemComment === ''" (click)="DeleteOutboundItemComment()">
+                  <i class="bi bi-trash3-fill"></i>
+                </button>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal" (click)="AddOutboundItemComment()">Agregar</button>
+      </div>
+    </div>
+  </div>
+</div>

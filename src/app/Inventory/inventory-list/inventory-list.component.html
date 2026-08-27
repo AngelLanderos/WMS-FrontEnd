@@ -1,0 +1,124 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex justify-content-start align-items-center">
+      <button id="GoBack" class="btn btn-sm me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Inventario</h5>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center m-0 p-0">
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel=""></pagination-controls>
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="6">6</option>
+            <option value="12">12</option>
+            <option value="18">18</option>
+            <option value="24">24</option>
+            <option value="30">30</option>
+            <option value="36">36</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-funnel-fill"></i>
+          </span>
+          <select name="" id="InboundFilter" class="form-select form-select-sm" [(ngModel)]="FilterOption" (change)="GetInventoryByCustomer()">
+            <option value="15">Cliente</option>
+            <option value="3">SKU</option>
+            <option value="4">EAN</option>
+            <option value="5">N°. Parte</option>
+            <option value="12">Descripción</option>
+            <option value="6">Factura</option>
+            <option value="7">Lote</option>
+            <option value="8">N°. Serial</option>
+            <option value="9">Packing List</option>
+            <option value="10">Origen</option>
+            <option value="11">Destino</option>
+            <option value="13">Ubicación</option>
+            <option value="14">Load</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <div [class] = "ShowButtons(1)" [hidden]="Customer.ShortName !== 'HOVO' || User.Role.valueOf() > 8 && User.Role.valueOf() !== 12">
+      <button id="SpecialReport" class="btn btn-sm w-100" routerLink="/Inventory/SpecialInventoryReport/"><i class="bi bi-file-earmark-bar-graph-fill"></i> Reporte Inventario</button>
+    </div>
+    <div [class] = "ShowButtons(1)">
+      <button id="PrintLabels" class="btn btn-sm w-100" (click)="SetAllLabels()" [disabled]="Customer.LabelType === 0"><i class="bi bi-printer-fill"></i> Imprimir Etiquetas</button>
+    </div>
+    <div [class] = "ShowButtons(2)" [hidden]="User.Area.valueOf() !== 'DEVELOPMENT'">
+      <button class="btn btn-sm btn-info w-100" data-bs-toggle="modal" data-bs-target="#FileModal">Agregar Inventario Inicial</button>
+    </div>
+    <div [class] = "ShowButtons(1)">
+      <button id="ExportToExcel" class="btn btn-sm w-100" (click)="ExportExcel()"><i class="bi bi-filetype-xlsx"></i> Exportar Excel</button>
+    </div>
+    <div [class] = "ShowButtons(3)">
+      <div class="input-group">
+        <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+      </div>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1" [hidden]="User.Area.valueOf() !== 'DEVELOPMENT'">
+    <div class="col-6">
+      <button class="btn btn-sm btn-info w-100" (click)="SetInventoryInboundDate()">Definir Fecha de Recibo</button>
+    </div>
+    <div class="col-6">
+      <button class="btn btn-sm btn-info w-100" (click)="GetConsolidatedInventory()">Crear Inventario General</button>
+    </div>
+  </div>
+  <div id="CardRow" class="row gx-1 gy-2">
+    @for (Inventory of OtherDataInventory | filter:busqueda | paginate: { itemsPerPage:itemsPerPage, currentPage: pages }; track Inventory) {
+      <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 col-xxl-2">
+        <div class="card">
+          <h5 class="card-header text-center px-0 m-0">
+            {{Inventory._id.Data}}
+          </h5>
+          <div class="card-body">
+            <div class="row gx-1">
+              <div class="col-12">
+                <h6 class="card-subtitle text-center text-white">Stock: {{Inventory.Stock | number}}</h6>
+              </div>
+              <div class="col-12 mt-1">
+                <button id="Select" class="btn btn-sm w-100 m-0" (click)="GoToDetails(Inventory._id.Data)">Detalles <i class="bi bi-arrow-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- File Modal -->
+<div class="modal fade" id="FileModal" data-bs-backdrop="static" data-bs-theme="dark" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Inventario Inicial Mediante Archivo</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <input type="file" class="form-control form-control-sm w-100" name="myfile" (change)="OnChange($event)">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="Save" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" (click)="UploadFile()">Cargar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- File Modal -->

@@ -1,0 +1,1014 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Detalle del Catálogo {{CatalogType === 1 ? "Materiales o Productos" : (CatalogType === 2 ? "Materiales de Empaque" : (CatalogType === 3 ? "Equipo Vacio" : ""))}}</h5>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages[0] = $event" previousLabel="" nextLabel="" id="MaterialsOrProducts" [hidden]="!MaterialsOrProductsSectionBand"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[1] = $event" previousLabel="" nextLabel="" id="PackingMaterial" [hidden]="!PackingMaterialSectionBand"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[2] = $event" previousLabel="" nextLabel="" id="EmptyEquipment" [hidden]="!EmptyEquipmentSectionBand"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[3] = $event" previousLabel="" nextLabel="" id="Locations" [hidden]="!LocationsSectionBand"></pagination-controls>
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="ItemsPerPage" class="form-select form-select-sm" [(ngModel)]="ItemsPerPage">
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <div class="col-12">
+      <button id="ExportToExcel" class="btn btn-sm w-100" (click)="ExportarExcel()" [disabled]="EnableExcelButton()"><i class="bi bi-filetype-xlsx"></i>Exportar Excel</button>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <section id="Materials And Products" [hidden]="!MaterialsOrProductsSectionBand">
+      <div class="col-12" [hidden]="!(MaterialsOrProductsDetails.length<1)">
+        <h1>Sin Items</h1>
+      </div>
+      <div class="col-12" [hidden]="MaterialsOrProductsDetails.length<1">
+        <table class="table table-dark table-striped table-bordered">
+          <thead>
+            <tr id="header" class="text-center lh-1">
+              <th class="px-0 py-1">ID</th>
+              <th class="px-0 py-1">SKU</th>
+              <th class="px-0 py-1">EAN</th>
+              <th class="px-0 py-1">Descripción</th>
+              <th class="px-0 py-1">N° Parte</th>
+              <th class="px-0 py-1">Equivalente</th>
+              <th class="px-0 py-1">SNP</th>
+              <th class="px-0 py-1">Expirable</th>
+              <th class="px-0 py-1">Cat.</th>
+              <th class="px-0 py-1">Estatus</th>
+              <th class="px-0 py-1">Detalles</th>
+              <th class="px-0 py-1" [hidden]="User.Role.valueOf() > 10 && User.Role.valueOf() !== 12">Editar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (Material of MaterialsOrProductsDetails | filter:busqueda |paginate: { id:'MaterialsOrProducts',itemsPerPage:ItemsPerPage, currentPage: pages[0] }; track Material) {
+              <tr class="text-center lh-1">
+                <td class="px-0">{{Material.Code}}</td>
+                <td class="px-0">{{Material.SKU.valueOf() === 0 ? "N/A": Material.SKU}}</td>
+                <td class="px-0">{{Material.EAN.valueOf() === "" ? "N/A": Material.EAN}}</td>
+                <td class="px-0">{{Material.Description}}</td>
+                <td class="px-0">{{Material.PartNumber === "" ? "N/A" : Material.PartNumber}}</td>
+                <td class="px-0">{{Material.Equivalent === "" ? "N/A" : Material.Equivalent}}</td>
+                <td class="px-0">{{Material.SNP}}</td>
+                <td class="px-0  {{Material.ExpirationDate ? 'text-success' : 'text-danger'}}">{{Material.ExpirationDate ? "ACTIVO" :"INACTIVO"}}</td>
+                <td class="px-0">{{Material.Category}}</td>
+                <td class="px-0">
+                  <i class="{{Material.Status === 'ACTIVE' ? 'bi bi-check-circle-fill text-success':(Material.Status === 'New Item' ? 'bi bi-exclamation-circle-fill text-warning' : 'bi bi-x-circle-fill text-danger')}}"></i>
+                </td>
+                <td class="m-0 p-1">
+                  <button id="Select" type="button" class="btn btn-sm btn-secondary m-0 py-0" data-bs-toggle="modal" data-bs-target="#ItemDetailsModal" (click)="SelectItemMaterialsOrProductsForDetails(Material)">
+                    <i class="bi bi-three-dots"></i>
+                  </button>
+                </td>
+                <td class="m-0 p-1" [hidden]="User.Role.valueOf() > 10 && User.Role.valueOf() !== 12">
+                  <button id="Edit" type="button" class="btn btn-sm btn-secondary m-0 py-0" data-bs-toggle="modal" data-bs-target="#MaterialsOrProductsItemEditModal" (click)="SelectItemMaterialsOrProductsForEdit(Material)">
+                    <i class="bi bi-pencil-square"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section id="Packing Material" [hidden]="!PackingMaterialSectionBand">
+      <div class="col-12" [hidden]="!(PackingMaterialDetail.length<1)">
+        <h1>Sin Items</h1>
+      </div>
+      <div class="col-12" [hidden]="PackingMaterialDetail.length<1">
+        <table class="table table-dark table-striped table-bordered">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1">ID</th>
+              <th class="px-0 py-1">Descripción</th>
+              <th class="px-0 py-1">Costo Unitario</th>
+              <th class="px-0 py-1">Tiempo Entrega</th>
+              <th class="px-0 py-1">Tipo</th>
+              <th class="px-0 py-1">Estatus</th>
+              <th class="px-0 py-1" [hidden]="User.Role.valueOf() > 10 && User.Role.valueOf() !== 12">Editar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (Packing of PackingMaterialDetail | filter:busqueda |paginate: { id:'PackingMaterial',itemsPerPage:ItemsPerPage, currentPage: pages[1] }; track Packing) {
+              <tr class="text-center lh-1">
+                <td class="px-0">{{Packing.Code}}</td>
+                <td class="px-0">{{Packing.Description}}</td>
+                <td class="px-0">{{Packing.UnitCost.valueOf()| currency:Packing.Currency:'symbol'}}</td>
+                <td class="px-0">{{Packing.DeliveryTime}} Días</td>
+                <td class="px-0">{{Packing.MaterialType}}</td>
+                <td class="px-0">
+                  <i class="{{Packing.Status === 'ACTIVE' ? 'bi bi-check-circle-fill text-success':'bi bi-x-circle-fill text-danger'}}"></i>
+                </td>
+                <td class="m-0 p-1" [hidden]="User.Role.valueOf() > 10 && User.Role.valueOf() !== 12">
+                  <button id="Edit" class="btn btn-sm btn-secondary m-0 py-0" data-bs-toggle="modal" data-bs-target="#PackingMaterialsItemEditModal" (click)="SelectItemPackingMaterial(Packing)">
+                    <i class="bi bi-pencil-square p-0 m-0"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section id="Empty Equipment" [hidden]="!EmptyEquipmentSectionBand">
+      <div class="col-12" [hidden]="!(EmptyEquipmnetDetails.length<1)">
+        <h1>Sin Items</h1>
+      </div>
+      <div class="col-12" [hidden]="EmptyEquipmnetDetails.length<1">
+        <table class="table table-dark table-striped table-bordered">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1">ID</th>
+              <th class="px-0 py-1">Descripción</th>
+              <th class="px-0 py-1">Nombre</th>
+              <th class="px-0 py-1">Tipo</th>
+              <th class="px-0 py-1">Clasificación</th>
+              <th class="px-0 py-1">Estatus</th>
+              <th class="px-0 py-1" [hidden]="User.Role.valueOf() > 10 && User.Role.valueOf() !== 12">Editar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (Empty of EmptyEquipmnetDetails | filter:busqueda |paginate: { id:'EmptyEquipment',itemsPerPage:ItemsPerPage, currentPage: pages[2] }; track Empty) {
+              <tr class="text-center lh-1">
+                <td class="px-0">{{Empty.Code}}</td>
+                <td class="px-0">{{Empty.Description}}</td>
+                <td class="px-0">{{Empty.Name}}</td>
+                <td class="px-0">{{Empty.EquipmentType === "Plastic" ? "Plástico" : (Empty.EquipmentType === "Cardboard" ? "Cartón" : "Metal")}}</td>
+                <td class="px-0">{{Empty.Classification === "Both" ? "Ambos" : (Empty.Classification === "Origin" ? "Origen" : "Destino")}}</td>
+                <td class="px-0">
+                  <i class="{{Empty.Status === 'ACTIVE' ? 'bi bi-check-circle-fill text-success':'bi bi-x-circle-fill text-danger'}}"></i>
+                </td>
+                <td class="m-0 p-1" [hidden]="User.Role.valueOf() > 10 && User.Role.valueOf() !== 12">
+                  <button id="Edit" class="btn btn-sm btn-secondary m-0 py-0" data-bs-toggle="modal" data-bs-target="#EmptyEquipmentItemEditModal" (click)="SelectItemEmptyEquipment(Empty)">
+                    <i class="bi bi-pencil-square p-0 m-0"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section id="Locatinos" [hidden]="!LocationsSectionBand">
+      <div class="col-12" [hidden]="!(LocationsDetails.length<1)">
+        <h1>Sin Items</h1>
+      </div>
+      <div class="col-12" [hidden]="LocationsDetails.length<1">
+        <table class="table table-dark table-striped table-bordered">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1">Nombre</th>
+              <th class="px-0 py-1">Tipo</th>
+              <th class="px-0 py-1">Minimo</th>
+              <th class="px-0 py-1">Maximo</th>
+              <th class="px-0 py-1">Zona</th>
+              <th class="px-0 py-1">Categoría</th>
+              <th class="px-0 py-1" [hidden]="User.Role.valueOf() > 10 && User.Role.valueOf() !== 12">Editar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (Location of LocationsDetails | filter:busqueda |paginate: { id:'Locations',itemsPerPage:ItemsPerPage, currentPage: pages[3] }; track Location) {
+              <tr class="text-center lh-1">
+                <td class="px-0">{{Location.Name}}</td>
+                <td class="px-0">{{Location.Type}}</td>
+                <td class="px-0">{{Location.Min}}</td>
+                <td class="px-0">{{Location.Max}}</td>
+                <td class="px-0">{{Location.Zone}}</td>
+                <td class="px-0">{{Location.Category}}</td>
+                <td class="m-0 p-1" [hidden]="User.Role.valueOf() > 10 && User.Role.valueOf() !== 12">
+                  <button id="Edit" class="btn btn-sm btn-secondary m-0 py-0"  data-bs-toggle="modal" data-bs-target="#LocationEditModal" (click)="SelectLocation(Location)">
+                    <i class="bi bi-pencil-square p-0 m-0"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Item Details Modal -->
+<div class="modal fade" id="ItemDetailsModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Detalles del Item</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="CleanMaterialOrProductObject()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-1">
+            <label for="ItemCodeM" class="form-label">ID</label>
+            <input id="ItemCodeM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Code">
+          </div>
+          <div class="col-1">
+            <label for="SKUM" class="form-label">SKU</label>
+            <input id="SKUM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.SKU === 0 ? 'N/A': SelectedItemMaterialsOrProductos.SKU ">
+          </div>
+          <div class="col-2">
+            <label for="EANM" class="form-label">EAN</label>
+            <input id="EANM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.EAN === '' ? 'N/A': SelectedItemMaterialsOrProductos.EAN">
+          </div>
+          <div class="col-2">
+            <label for="PartNumberM" class="form-label">N° Parte</label>
+            <input id="PartNumberM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.PartNumber === '' ? 'N/A': SelectedItemMaterialsOrProductos.PartNumber">
+          </div>
+          <div class="col-2">
+            <label for="Equivalent" class="form-label">Equivalente</label>
+            <input id="Equivalent" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.PartNumber === '' ? 'N/A': (SelectedItemMaterialsOrProductos.Equivalent === '' ? 'N/A':SelectedItemMaterialsOrProductos.Equivalent)">
+          </div>
+          <div class="col-2">
+            <label for="DescriptionM " class="form-label">Descripción</label>
+            <input id="DescriptionM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Description === '' ? 'N/A': SelectedItemMaterialsOrProductos.Description">
+          </div>
+          <div class="col-2">
+            <label for="UnitOfMeasurement" class="form-label">Unidad Minima</label>
+            <input id="UnitOfMeasurement" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.UnitOfMeasurement">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-1">
+            <label for="SNPM" class="form-label">SNP</label>
+            <input id="SNPM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.SNP">
+          </div>
+          <div class="col-2">
+            <label for="ExpirationDateM" class="form-label">Fecha Exp.</label>
+            <input id="ExpirationDateM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.ExpirationDate ? 'OBLIGATORIO':'N/A'" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.ExpirationDate" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.ExpirationDate">
+          </div>
+          <div class="col-3">
+            <label for="" class="form-label">Parametros Exp.</label>
+            <div class="input-group">
+              <span id="ExpAlert" class="input-group-text m-0">
+                <i class="bi bi-exclamation-diamond-fill p-0 m-0"></i>
+              </span>
+              <input type="text" class="form-control form-control-sm text-center" readonly [value]="SelectedItemMaterialsOrProductos.ExpirationDate ? SelectedItemMaterialsOrProductos.ExpirationDateAlert +' días' : 'N/A'">
+              <span id="ExpBlock" class="input-group-text m-0">
+                <i class="bi bi-lock-fill"></i>
+              </span>
+              <input type="text" class="form-control form-control-sm text-center" readonly [value]="SelectedItemMaterialsOrProductos.ExpirationDate ? (SelectedItemMaterialsOrProductos.ItemBlockingByExpiration.valueOf() <1 ? 'N/A':SelectedItemMaterialsOrProductos.ItemBlockingByExpiration + ' días') : 'N/A'">
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="ManufactureDate" class="form-label">Fecha Prod.</label>
+            <input id="ManufactureDate" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.ManufactureDate ? 'OBLIGATORIO':'N/A'" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.ManufactureDate" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.ManufactureDate">
+          </div>
+          <div class="col-2">
+            <label for="InvoiceM" class="form-label">Factura</label>
+            <input id="InvoiceM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Invoice ? 'OBLIGATORIO':'N/A'" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.Invoice" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.Invoice">
+          </div>
+          <div class="col-2">
+            <label for="LotM" class="form-label">Lote</label>
+            <input id="LotM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Lot ? 'OBLIGATORIO':'N/A'" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.Lot" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.Lot">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="PackingListM" class="form-label">Packing List</label>
+            <input id="PackingListM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.PackingList ? 'OBLIGATORIO':'N/A'" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.PackingList" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.PackingList">
+          </div>
+          <div class="col-2">
+            <label for="SerialNumberM" class="form-label">N° Serial</label>
+            <input id="SerialNumberM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.SerialNumber ? 'OBLIGATORIO':'N/A'" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.SerialNumber" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.SerialNumber">
+          </div>
+          <div class="col-2">
+            <label for="RANM" class="form-label">RAN</label>
+            <input id="RANM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.RAN  ? 'OBLIGATORIO':'N/A'" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.RAN" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.RAN">
+          </div>
+          <div class="col-2">
+            <label for="OriginM" class="form-label">Origen</label>
+            <input id="OriginM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Origin ? 'OBLIGATORIO':'N/A'" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.Origin" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.Origin">
+          </div>
+          <div class="col-2">
+            <label for="DestinationM" class="form-label">Destino</label>
+            <input id="DestinationM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Destination ? 'OBLIGATORIO':'N/A'" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.Destination" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.Destination">
+          </div>
+          <div class="col-2">
+            <label for="WeightM" class="form-label">Peso</label>
+            <input id="WeightM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Weight ? 'OBLIGATORIO':'N/A'" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.Weight" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.Weight">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="WeightUnit" class="form-label">Unidad de Peso</label>
+            <input id="WeightUnit" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Weight ? SelectedItemMaterialsOrProductos.WeightUnit : 'N/A'">
+          </div>
+          <div class="col-2">
+            <label for="Tare" class="form-label">Tara</label>
+            <input id="Tare" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Weight ? SelectedItemMaterialsOrProductos.TareWeight:'N/A'">
+          </div>
+          <div class="col-2">
+            <label for="PurchaseOrderM" class="form-label">Orden de Compra</label>
+            <input id="PurchaseOrderM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.PurchaseOrder ? 'OBLIGATORIO':'N/A'" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.PurchaseOrder" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.PurchaseOrder">
+          </div>
+          <div class="col-2">
+            <label for="IMMEXM" class="form-label">IMMEX</label>
+            <input id="IMMEXM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.IMMEX ? 'OBLIGATORIO':'N/A'" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.IMMEX" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.IMMEX">
+          </div>
+          <div class="col-2">
+            <label for="RepackM" class="form-label">Rempaque</label>
+            <input id="RepackM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Repack ? 'OBLIGATORIO':'N/A'" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.Repack" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.Repack">
+          </div>
+          <div class="col-2">
+            <label for="StatusM" class="form-label">Estatus</label>
+            <input id="StatusM" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Status === 'ACTIVE' ? 'ACTIVO':(SelectedItemMaterialsOrProductos.Status === 'New Item' ? 'NUEVO' : 'INACTIVO')" [class.success-select-text-color]="SelectedItemMaterialsOrProductos.Status === 'ACTIVE'" [class.danger-select-text-color]="SelectedItemMaterialsOrProductos.Status === 'INACTIVE'">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-4">
+            <label for="JOB" class="form-label">JOB</label>
+            <input id="JOB" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.JOB ? 'OBLIGATORIO':'N/A' " [class.success-select-text-color]="SelectedItemMaterialsOrProductos.JOB" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.JOB">
+          </div>
+          <div class="col-4">
+            <label for="CDN" class="form-label">Pedimento</label>
+            <input id="CDN" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.CDN ? 'OBLIGATORIO':'N/A' " [class.success-select-text-color]="SelectedItemMaterialsOrProductos.CDN" [class.danger-select-text-color]="!SelectedItemMaterialsOrProductos.CDN">
+          </div>
+          <div class="col-4">
+            <label for="Category" class="form-label">Categoria</label>
+            <input id="Category" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Category">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-4">
+            <label for="Clasification" class="form-label">Clasificación</label>
+            <input id="Clasification" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Classification">
+          </div>
+          <div class="col-4">
+            <label for="SlitWidth" class="form-label">Ancho Ranura</label>
+            <input id="SlitWidth" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="(SelectedItemMaterialsOrProductos.SlitWidth === 0 ? 'N/A' : SelectedItemMaterialsOrProductos.SlitWidth +' '+SelectedItemMaterialsOrProductos.SlitWidthUnit)">
+          </div>
+          <div class="col-4">
+            <label for="Grade" class="form-label">Grado</label>
+            <input id="Grade" type="text" class="form-control form-control-sm w-100 text-center" readonly [value]="SelectedItemMaterialsOrProductos.Grade === '' || SelectedItemMaterialsOrProductos.Grade === undefined ? 'N/A' : SelectedItemMaterialsOrProductos.Grade">
+          </div>
+        </div>
+        <div class="row gx-1 mt-1" [hidden]="User.Area !== 'DEVELOPMENT'">
+          <div class="col-2">
+            <label for="LotRE" class="form-label">Exp. Reg. Lote</label>
+            <div class="input-group">
+              <span class="input-group-text px-2 py-0">
+                <input type="checkbox" class="form-check-input m-0" disabled [checked]="SelectedItemMaterialsOrProductos.LotREBand">
+              </span>
+              <input id="LotRE" type="text"  class="form-control form-control-sm" readonly [value]="SelectedItemMaterialsOrProductos.LotREBand ? SelectedItemMaterialsOrProductos.LotRE : 'N/A'">
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="InvoiceRE" class="form-label">Exp. Reg. Factura</label>
+            <div class="input-group">
+              <span class="input-group-text px-2 py-0">
+                <input type="checkbox" class="form-check-input m-0" disabled [checked]="SelectedItemMaterialsOrProductos.InvoiceREBand">
+              </span>
+              <input id="InvoiceRE" type="text" class="form-control form-control-sm" readonly [value]="SelectedItemMaterialsOrProductos.InvoiceREBand ? SelectedItemMaterialsOrProductos.InvoiceRE : 'N/A'">
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="PurcahseOrderRE" class="form-label">Exp. Reg. Orden de Compra</label>
+            <div class="input-group">
+              <span class="input-group-text px-2 py-0">
+                <input type="checkbox" class="form-check-input m-0" disabled [checked]="SelectedItemMaterialsOrProductos.PurchaseOrderREBand">
+              </span>
+              <input id="PurcahseOrderRE" type="text" class="form-control form-control-sm" readonly [value]="SelectedItemMaterialsOrProductos.PurchaseOrderREBand ? SelectedItemMaterialsOrProductos.PurchaseOrderRE : 'N/A'">
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="PackingListRE" class="form-label">Exp. Reg. Packing List</label>
+            <div class="input-group">
+              <span class="input-group-text px-2 py-0">
+                <input type="checkbox" class="form-check-input m-0" disabled [checked]="SelectedItemMaterialsOrProductos.PackingListREBand">
+              </span>
+              <input id="PackingListRE" type="text" class="form-control form-control-sm" readonly [value]="SelectedItemMaterialsOrProductos.PackingListREBand ? SelectedItemMaterialsOrProductos.PackingListRE : 'N/A'">
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="SerialNumberRE" class="form-label">Exp. Reg. Núemro Serial</label>
+            <div class="input-group">
+              <span class="input-group-text px-2 py-0">
+                <input type="checkbox" class="form-check-input m-0" disabled [checked]="SelectedItemMaterialsOrProductos.SerialNumberREBand">
+              </span>
+              <input id="SerialNumberRE" type="text" class="form-control form-control-sm" readonly [value]="SelectedItemMaterialsOrProductos.SerialNumberREBand ? SelectedItemMaterialsOrProductos.SerialNumberRE : 'N/A'">
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="RANRE" class="form-label">Exp. Reg. RAN</label>
+            <div class="input-group">
+              <span class="input-group-text px-2 py-0">
+                <input type="checkbox" class="form-check-input m-0" disabled [checked]="SelectedItemMaterialsOrProductos.RANREBand">
+              </span>
+              <input id="RANRE" type="text" class="form-control form-control-sm" readonly [value]="SelectedItemMaterialsOrProductos.RANREBand ? SelectedItemMaterialsOrProductos.RANRE : 'N/A'">
+            </div>
+          </div>
+        </div>
+        <div class="row gx-1 mt-1" [hidden]="SelectedItemMaterialsOrProductos.PackagingMaterials.length<1">
+          <div class="col-12">
+            <h6>Material de Empaque</h6>
+            <table class="table table-dark table-striped table-bordered">
+              <thead>
+                <tr class="text-center lh-1">
+                  <th class="px-0 py-1">ID</th>
+                  <th class="px-0 py-1">Descripción</th>
+                  <th class="px-0 py-1">Cantidad Requerida</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (Packing of SelectedItemMaterialsOrProductos.PackagingMaterials; track Packing) {
+                  <tr class="text-center lh-1">
+                    <td class="px-0">{{Packing.ID}}</td>
+                    <td class="px-0">{{Packing.Description}}</td>
+                    <td class="px-0">{{Packing.RequiredAmount}}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="row gx-1 mt-1" [hidden]="SelectedItemMaterialsOrProductos.EmptyEquipment.length<1">
+          <div class="col-12">
+            <h6>Equipo Vacio</h6>
+            <table class="table table-dark table-striped table-bordered">
+              <thead>
+                <tr class="text-center lh-1">
+                  <th class="px-0 py-1">ID</th>
+                  <th class="px-0 py-1">Descripción</th>
+                  <th class="px-0 py-1">Cantidad Requerida</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (Empty of SelectedItemMaterialsOrProductos.EmptyEquipment; track Empty) {
+                  <tr class="text-center lh-1">
+                    <td class="px-0">{{Empty.ID}}</td>
+                    <td class="px-0">{{Empty.Description}}</td>
+                    <td class="px-0">{{Empty.RequiredAmount}}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" (click)="CleanMaterialOrProductObject()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Materials Or Products Item Edit Modal -->
+<div class="modal fade" id="MaterialsOrProductsItemEditModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Editar Item</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="CleanMaterialOrProductObject()"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="EditMaterialsOrProductsCatalogItemForm">
+          <div class="row gx-1">
+            <div class="col-1">
+              <label for="ItemCodeM" class="form-label">ID</label>
+              <input id="ItemCodeM" type="text" formControlName="Code" class="form-control form-control-sm w-100 text-center" readonly>
+            </div>
+            <div class="col-1">
+              <label for="SKUM" class="form-label">SKU</label>
+              <input id="SKUM" type="text" formControlName="SKU" class="form-control form-control-sm w-100 text-center">
+            </div>
+            <div class="col-2">
+              <label for="EANM" class="form-label">EAN</label>
+              <input id="EANM" type="text" formControlName="EAN" class="form-control form-control-sm w-100 text-center">
+            </div>
+            <div class="col-2">
+              <label for="PartNumberM" class="form-label">N° Parte</label>
+              <input id="PartNumberM" type="text" formControlName="PartNumber" class="form-control form-control-sm w-100 text-center">
+            </div>
+            <div class="col-2">
+              <label for="EquivalentM" class="form-label">Equivalente</label>
+              <input id="EquivalentM" type="text" formControlName="Equivalent" class="form-control form-control-sm w-100 text-center">
+            </div>
+            <div class="col-2">
+              <label for="DescriptionM" class="form-label">Descripción</label>
+              <input id="DescriptionM" type="text" formControlName="Description" class="form-control form-control-sm w-100 text-center">
+            </div>
+            <div class="col-2">
+              <label for="UnitOfMeasurmentM" class="form-label">Unidad Minima</label>
+              <!-- <input id="UnitOfMeasurmentM" type="text" formControlName="UnitOfMeasurement" class="form-control form-control-sm w-100 text-center"> -->
+              <select name="" id="UnitOfMeasurmentM" formControlName="UnitOfMeasurement" class="form-select form-select-sm w-100 text-center">
+                <option value="Pallet">Pallet</option>
+                <option value="PalletContents">Pallet con Contenido</option>
+                <option value="Box">Caja</option>
+                <option value="Piece">Pieza</option>
+                <option value="RAN">RAN</option>
+              </select>
+            </div>
+          </div>
+          <div class="row gx-1">
+            <div class="col-2">
+              <label for="SNPM" class="form-label">SNP</label>
+              <input id="SNPM" type="text" formControlName="SNP" class="form-control form-control-sm w-100 text-center">
+            </div>
+            <div class="col-2">
+              <label for="ExpirationDateM" class="form-label">Fecha Exp.</label>
+              <select name="" id="ExpirationDateM" formControlName="ExpirationDate" class="form-select form-select-sm w-100 text-center" (change)="ValidateExpirationDateViability()" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.ExpirationDate" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.ExpirationDate">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-1">
+              <label for="ExpirationDateAlertM" class="form-label">Alerta Exp.</label>
+              <input id="ExpirationDateAlertM" type="number" formControlName="ExpirationDateAlert" class="form-control form-control-sm w-100 text-center">
+            </div>
+            <div class="col-1">
+              <label for="ItemBlockingByExpirationM" class="form-label">Bloqueo Item</label>
+              <input id="ItemBlockingByExpirationM" type="number" formControlName="ItemBlockingByExpiration" class="form-control form-control-sm w-100 text-center">
+            </div>
+            <div class="col-2">
+              <label for="ManufactureDateM" class="form-label">Fecha Prod.</label>
+              <select name="" id="ManufactureDateM" formControlName="ManufactureDate" class="form-select form-select-sm w-100 text-center" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.ManufactureDate" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.ManufactureDate">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="InvoiceM" class="form-label">Factura</label>
+              <select name="" id="InvoiceM" formControlName="Invoice" class="form-select form-select-sm w-100 text-center" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.Invoice" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.Invoice">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="LotM" class="form-label">Lote</label>
+              <select name="" id="LotM" formControlName="Lot" class="form-select form-select-sm w-100 text-center" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.Lot" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.Lot">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+          </div>
+          <div class="row gx-1">
+            <div class="col-2">
+              <label for="PackingListM" class="form-label">Packing List</label>
+              <select name="" id="PackingListM" formControlName="PackingList" class="form-select form-select-sm w-100 text-center" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.PackingList" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.PackingList">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="SerialNumberM" class="form-label">N° Serial</label>
+              <select name="" id="SerialNumberM" formControlName="SerialNumber" class="form-select form-select-sm w-100 text-center" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.SerialNumber" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.SerialNumber">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="RANM" class="form-label">RAN</label>
+              <select name="" id="RANM" formControlName="RAN" class="form-select form-select-sm w-100 text-center" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.RAN" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.RAN">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="OriginM" class="form-label">Origen</label>
+              <select name="" id="OriginM" formControlName="Origin" class="form-select form-select-sm w-100 text-center" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.Origin" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.Origin">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="DestinationM" class="form-label">Destino</label>
+              <select name="" id="DestinationM" formControlName="Destination" class="form-select form-select-sm w-100 text-center" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.Destination" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.Destination">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="WeightM" class="form-label">Peso</label>
+              <select name="" id="WeightM" formControlName="Weight" class="form-select form-select-sm w-100 text-center" (change)="ValidateWeightViability()" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.Weight" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.Weight">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+          </div>
+          <div class="row gx-1">
+            <div class="col-2">
+              <label for="WeightUnitM" class="form-label">Unidad de Peso</label>
+              <select name="" id="WeightUnitM" formControlName="UnitWeight" class="form-select form-select-sm w-100 text-center">
+                <option value="kg">Kilogramos</option>
+                <option value="lb">Libras</option>
+                <option value="oz">onzas</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="TareWeightM" class="form-label">Tara</label>
+              <input id="TareWeightM" type="number" formControlName="TareWaight" class="form-control form-control-sm w-100 text-center">
+            </div>
+            <div class="col-2">
+              <label for="PurchaseORderM" class="form-label">Orden de Compra</label>
+              <select name="" id="PurchaseORderM" formControlName="PurchaseOrder" class="form-select form-select-sm w-100 text-center" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.PurchaseOrder" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.PurchaseOrder">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="IMMEXM" class="form-label">IMMEX</label>
+              <select name="" id="IMMEXM" formControlName="IMMEX" class="form-select form-select-sm w-100 text-center" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.IMMEX" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.IMMEX">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="RespackM" class="form-label">Rempacar</label>
+              <select name="" id="RespackM" formControlName="Repack" class="form-select form-select-sm w-100 text-center" (change)="SetRepackingVisibility()" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.Repack" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.Repack">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="StatusM" class="form-label">Estatus</label>
+              <select name="" id="StatusM" formControlName="Status" class="form-select form-select-sm w-100 text-center" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.Status === 'ACTIVE'" [class.danger-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.Status === 'INACTIVE'">
+                <option value="ACTIVE">ACTIVO</option>
+                <option value="INACTIVE">INACTIVO</option>
+                <option value="New Item">NUEVO</option>
+              </select>
+            </div>
+          </div>
+          <div class="row gx-1">
+            <div class="col-4">
+              <label for="JOBM" class="form-label">JOB</label>
+              <select name="" id="JOBM" formControlName="JOB" class="form-select form-select-sm w-100 text-center" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.JOB" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.JOB">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-4">
+              <label for="CDNM" class="form-label">Pedimento</label>
+              <select name="" id="CDNM" formControlName="CDN" class="form-select form-select-sm w-100 text-center" [class.success-select-text-color]="EditMaterialsOrProductsCatalogItemForm.value.CDN" [class.danger-select-text-color]="!EditMaterialsOrProductsCatalogItemForm.value.CDN">
+                <option value=true>ACTIVO</option>
+                <option value=false>INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-4">
+              <label for="Category" class="form-label">Categoria</label>
+              <select name="" id="Category" formControlName="Category" class="form-select form-select-sm w-100 text-center">
+                <option value="A">A (100%)</option>
+                <option value="B">B (80%)</option>
+                <option value="C">C (20%)</option>
+                <option value="N/A">N/A</option>
+              </select>
+            </div>
+          </div>
+          <div class="row gx-1 mt-1" [hidden]="User.Area !== 'DEVELOPMENT'">
+            <div class="col-2">
+              <label for="LotRE" class="form-label">Exp. Reg. Lote</label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <input type="checkbox" formControlName="LotREBand" class="form-check-input m-0" (change)="ValidateLotRegularExpressionViability()">
+                </span>
+                <input id="LotRE" type="text" formControlName="LotRE" class="form-control form-control-sm">
+              </div>
+            </div>
+            <div class="col-2">
+              <label for="InvoiceRE" class="form-label">Exp. Reg. Factura</label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <input type="checkbox" formControlName="InvoiceREBand" class="form-check-input m-0" (change)="ValidateInvoiceRegularExpressionViability()">
+                </span>
+                <input id="InvoiceRE" type="text" formControlName="InvoiceRE" class="form-control form-control-sm">
+              </div>
+            </div>
+            <div class="col-2">
+              <label for="PurchaseOrderRE" class="form-label">Exp. Reg. Orden Compra</label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <input type="checkbox" formControlName="PurchaseOrderREBand" class="form-check-input m-0" (change)="ValidatePurchaseOrderRegularExpressionViability()">
+                </span>
+                <input id="PurchaseOrderRE" type="text" formControlName="PurchaseOrderRE"  class="form-control form-control-sm">
+              </div>
+            </div>
+            <div class="col-2">
+              <label for="PackingListRE" class="form-label">Exp. Reg. PackingList</label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <input type="checkbox" formControlName="PackingListREBand" class="form-check-input m-0" (change)="ValidatePackingListRegularExpressionViability()">
+                </span>
+                <input id="PackingListRE" type="text" formControlName="PackingListRE"  class="form-control form-control-sm">
+              </div>
+            </div>
+            <div class="col-2">
+              <label for="SerialNumberRE" class="form-label">Exp. Reg. Número Serial</label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <input type="checkbox" formControlName="SerialNumberREBand" class="form-check-input m-0" (change)="ValidateSerialNumberRegularExpressionViability()">
+                </span>
+                <input id="SerialNumberRE" type="text" formControlName="SerialNumberRE"  class="form-control form-control-sm">
+              </div>
+            </div>
+            <div class="col-2">
+              <label for="RANRE" class="form-label">Exp. Reg. RAN</label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <input type="checkbox" formControlName="RANREBand" class="form-check-input m-0" (change)="ValidateRANRegularExpressionViability()">
+                </span>
+                <input id="RANRE" type="text" formControlName="RANRE" class="form-control form-control-sm">
+              </div>
+            </div>
+          </div>
+        </form>
+        <div class="row gx-1" [hidden]="!IsRepackedItem">
+          <div class="col-12">
+            <h6 class="mt-1 p-0">Material de Empaque</h6>
+          </div>
+        </div>
+        @for (Packing of PackingMaterial; track Packing; let i = $index) {
+          <div class="row gx-1" [hidden]="!IsRepackedItem">
+            <div class="col-3">
+              <label for="IDPM{{i}}" class="form-label">ID</label>
+              <input id="IDPM{{i}}" type="number" class="form-control form-control-sm w-100" [(ngModel)]="Packing.ID" readonly>
+            </div>
+            <div class="col-4">
+              <label for="DescriptionPM{{i}}" class="form-label">Descripción</label>
+              <!-- <input id="DescriptionPM{{i}}" type="text" class="form-control form-control-sm w-100" [(ngModel)]="Packing.Description"> -->
+              <select name="DescriptionPM{{i}}" id="DescriptionPM{{i}}" class="form-select form-select-sm w-100" [(ngModel)]="Packing.ID" (change)="SetDescription(2,Packing.ID.valueOf(),i)">
+                <option value=0 disabled>Selecciona una opción</option>
+                @for (PackingDetail of PackingMaterialDetail; track PackingDetail) {
+                  <option value={{PackingDetail.Code}}>{{PackingDetail.Description}}</option>
+                }
+              </select>
+            </div>
+            <div class="col-4">
+              <label for="RequiredAmountPM{{i}}" class="form-label">Cantidad Requerida</label>
+              <input id="RequiredAmountPM{{i}}" type="text" class="form-control form-control-sm w-100" [(ngModel)]="Packing.RequiredAmount">
+            </div>
+            <div class="col-1">
+              <label for="" class="form-label">&nbsp;</label>
+              <button class="btn btn-sm btn-danger w-100" (click)="RemoveElement(2,i)">
+                <i class="bi bi-trash3-fill"></i>
+              </button>
+            </div>
+          </div>
+        }
+        <div class="row gx-1 mt-1" [hidden]="!IsRepackedItem">
+          <div class="col-12">
+            <button class="btn btn-sm btn-success w-100" (click)="AddBlankElement(2)">Agregar Material de Empaque</button>
+          </div>
+        </div>
+        <div class="row gx-1 mt-2" [hidden]="!IsRepackedItem">
+          <div class="col-12">
+            <h6 class="mt-1 p-0">Equipo Vacio</h6>
+          </div>
+        </div>
+        @for (Empty of EmptyEquipment; track Empty; let i = $index) {
+          <div class="row gx-1" [hidden]="!IsRepackedItem">
+            <div class="col-3">
+              <label for="IDEE{{i}}" class="form-label">ID</label>
+              <input id="IDEE{{i}}" type="number" class="form-control form-control-sm w-100" [(ngModel)]="Empty.ID" readonly>
+            </div>
+            <div class="col-4">
+              <label for="DescriptionEE{{i}}" class="form-label">Descripción</label>
+              <!-- <input id="DescriptionEE{{i}}" type="text" class="form-control form-control-sm w-100" [(ngModel)]="Empty.Description"> -->
+              <select name="DescriptionEE{{i}}" id="DescriptionEE{{i}}" class="form-select form-select-sm w-100" [(ngModel)]="Empty.ID" (change)="SetDescription(3,Empty.ID.valueOf(),i)">
+                <option value=0 disabled>Selecciona una opción</option>
+                @for (EmptyDetail of EmptyEquipmnetDetails; track EmptyDetail) {
+                  <option value="{{EmptyDetail.Code}}">{{EmptyDetail.Description}}</option>
+                }
+              </select>
+            </div>
+            <div class="col-4">
+              <label for="RequiredAmountEE{{i}}" class="form-label">Cantidad Requerida</label>
+              <input id="RequiredAmountEE{{i}}" type="text" class="form-control form-control-sm w-100" [(ngModel)]="Empty.RequiredAmount">
+            </div>
+            <div class="col-1">
+              <label for="" class="form-label">&nbsp;</label>
+              <button class="btn btn-sm btn-danger w-100" (click)="RemoveElement(3,i)">
+                <i class="bi bi-trash3-fill"></i>
+              </button>
+            </div>
+          </div>
+        }
+        <div class="row gx-1 mt-1" [hidden]="!IsRepackedItem">
+          <div class="col-12">
+            <button class="btn btn-sm btn-success w-100" (click)="AddBlankElement(3)">Agregar Equipo Vacio</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-success" (click)="SaveUpdateMaterialOrProductItem()" data-bs-dismiss="modal" [disabled]="EditMaterialsOrProductsCatalogItemForm.untouched">Guardar Cambios</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" (click)="CleanMaterialOrProductObject()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Packing Materials Item Edit Modal -->
+<div class="modal fade" id="PackingMaterialsItemEditModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Editar Item</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="CleanPackingMaterialObject()"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="EditPackingMaterialsCatalogItemForm">
+          <div class="row gx-1">
+            <div class="col-1">
+              <label for="ItemCode" class="form-label">ID</label>
+              <input id="ItemCode" type="number" formControlName="Code" class="form-control form-control-sm w-100" readonly>
+            </div>
+            <div class="col-4">
+              <label for="Description" class="form-label">Descripción</label>
+              <input id="Description" type="text" formControlName="Description" class="form-control form-control-sm w-100">
+            </div>
+            <div class="col-3">
+              <label for="MaterialType" class="form-label">Tipo</label>
+              <select name="" id="MaterialType" formControlName="MaterialType" class="form-select form-select-sm w-100">
+                <option value="Wood">Madera</option>
+                <option value="Cardboard">Carton</option>
+                <option value="Polypropylene">Polipropileno</option>
+                <option value="VCI">VCI</option>
+                <option value="Plastic">Plastico</option>
+                <option value="Others">Otros</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="UnitCost" class="form-label">Costo Unitario</label>
+              <input id="UnitCost" type="number" formControlName="UnitCost" class="form-control form-control-sm w-100">
+            </div>
+            <div class="col-2">
+              <label for="Currency" class="form-label">Moneda</label>
+              <select name="" id="Currency" formControlName="Currency" class="form-select form-select-sm w-100">
+                <option value="MXN">Pesos Mexicanos</option>
+                <option value="USD">Dolar Estadounidense</option>
+              </select>
+            </div>
+          </div>
+          <div class="row gx-1 mt-1">
+            <div class="col-6">
+              <label for="DeliveryTime" class="form-label">Tiempo de entrega (Días)</label>
+              <input id="DeliveryTime" type="number" formControlName="DeliveryTime" class="form-control form-control-sm w-100">
+            </div>
+            <div class="col-6">
+              <label for="Status" class="form-label">Estatus</label>
+              <select name="" id="Status" formControlName="Status" class="form-select form-select-sm w-100">
+                <option value="ACTIVE">ACTIVO</option>
+                <option value="INACTIVE">INACTIVO</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-success" (click)="SaveUpdatePackingMaterialItem()" data-bs-dismiss="modal" [disabled]="EditPackingMaterialsCatalogItemForm.untouched">Guardar Cambios</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" (click)="CleanPackingMaterialObject()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Empty Equipment Item Edit Modal -->
+<div class="modal fade" id="EmptyEquipmentItemEditModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Editar Item</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="CleanEmptyEquipmentObject()"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="EditEmptyEquipmentCatalogItemForm">
+          <div class="row gx-1">
+            <div class="col-1">
+              <label for="ItemCode" class="form-label">ID</label>
+              <input id="ItemCode" type="number" formControlName="Code" class="form-control form-control-sm w-100" readonly>
+            </div>
+            <div class="col-4">
+              <label for="Description" class="form-label">Descripción</label>
+              <input id="Description" type="text" formControlName="Description" class="form-control form-control-sm w-100">
+            </div>
+            <div class="col-3">
+              <label for="Name" class="form-label">Nombre</label>
+              <input id="Name" type="text" formControlName="Name" class="form-control form-control-sm w-100">
+            </div>
+            <div class="col-1">
+              <label for="EquipmentType" class="form-label">Tipo</label>
+              <select name="" id="Currency" formControlName="EquipmentType" class="form-select form-select-sm w-100">
+                <option value="Metal">Metal</option>
+                <option value="Cardboard">Carton</option>
+                <option value="Plastic">Plastico</option>
+              </select>
+            </div>
+            <div class="col-1">
+              <label for="Classification" class="form-label">Clasificcaión</label>
+              <select name="" id="Classification" formControlName="Classification" class="form-select form-select-sm w-100">
+                <option value="Origin">Origen</option>
+                <option value="Destination">Destino</option>
+                <option value="Both">Ambos</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="Status" class="form-label">Estatus</label>
+              <select name="" id="Status" formControlName="Status" class="form-select form-select-sm w-100">
+                <option value="ACTIVE">ACTIVO</option>
+                <option value="INACTIVE">INACTIVO</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-success" (click)="SaveUpdateEmptyEquipmentItem()" data-bs-dismiss="modal" [disabled]="EditEmptyEquipmentCatalogItemForm.untouched">Guardar Cambios</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" (click)="CleanEmptyEquipmentObject()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Locations Edit Modal -->
+<div class="modal fade" id="LocationEditModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Editar Ubicación</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="CleanLocationObject()"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="EditLocationForm">
+          <div class="row gx-1">
+            <div class="col-3">
+              <label for="Name" class="form-label">Nombre</label>
+              <input id="Name" type="text" formControlName="Name" class="form-control form-control-sm w-100" [readOnly]="User.Role.valueOf() > 6 && User.Role.valueOf() !== 8">
+            </div>
+            <div class="col-2">
+              <label for="Type" class="form-label">Tipo</label>
+              <select name="" id="" formControlName="Type" class="form-select form-select-sm w-100">
+                <option value="Fixed">Fija</option>
+                <option value="Exceeded">Excedente</option>
+                <option value="High-Value">Alto Valor</option>
+                <option value="General">General</option>
+              </select>
+              <!-- <input id="Type" type="text"  class="form-control form-control-sm w-100"> -->
+            </div>
+            <div class="col-2">
+              <label for="MaxBand" class="form-label">Maximo</label>
+              <!-- <input id="MaxBand" type="text" formControlName="MaxBand" class="form-control form-control-sm w-100"> -->
+              <select name="" id="MaxBand" formControlName="MaxBand" class="form-select form-select-sm w-100">
+                <option [value]="true">ACTIVO</option>
+                <option [value]="false">INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-1">
+              <label for="Max" class="form-label">Valor Maximo</label>
+              <input id="Max" type="number" formControlName="Max" class="form-control form-control-sm w-100">
+            </div>
+            <div class="col-2">
+              <label for="MinBand" class="form-label">Minimo</label>
+              <!-- <input id="MinBand" type="text" formControlName="MinBand" class="form-control form-control-sm w-100"> -->
+              <select name="" id="MinBand" formControlName="MinBand" class="form-select form-select-sm w-100">
+                <option [value]="true">ACTIVO</option>
+                <option [value]="false">INACTIVO</option>
+              </select>
+            </div>
+            <div class="col-1">
+              <label for="Min" class="form-label">Valor Minimo</label>
+              <input id="Min" type="number" formControlName="Min" class="form-control form-control-sm w-100">
+            </div>
+            <div class="col-1">
+              <label for="Zone" class="form-label">Zona</label>
+              <input id="Zone" type="text" formControlName="Zone" class="form-control form-control-sm w-100">
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <label class="form-label">Categoría</label>
+              <input type="text" formControlName="Category" class="form-control form-control-sm w-100">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-success" (click)="SaveUpdateLocation()" data-bs-dismiss="modal" [disabled]="EditLocationForm.untouched">Guardar Cambios</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" (click)="CleanLocationObject()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

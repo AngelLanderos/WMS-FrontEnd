@@ -1,0 +1,327 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Detalles de Recibo</h5>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel="" id="MaterialsOrProducts" [hidden]="Type !== 1"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel="" id="PackagingMaterial" [hidden]="Type !== 2"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel="" id="EmptyEquipment" [hidden]="Type !== 3"></pagination-controls>
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <section [hidden]="Type !== 1">
+    <div class="row gx-1 mb-1">
+      <div class="col-6">
+        <button id="PrintLabels" class="btn btn-sm w-100" (click)="SetAllLabels()" [hidden]="Customer.ShortName === 'UNIPRES' || Customer.ShortName === 'RABBIT' || Customer.ShortName === 'ITOCHU'"><i class="bi bi-printer-fill"></i> Imprimir Etiquetas</button>
+      </div>
+      <div class="{{(Customer.ShortName === 'UNIPRES' || Customer.ShortName === 'RABBIT' || Customer.ShortName === 'ITOCHU') ? 'col-12': 'col-6'}}">
+        <button id="ExportToExcel" class="btn btn-sm w-100" (click)="ExportExcel()"><i class="bi bi-filetype-xlsx"></i> Exportar Excel</button>
+      </div>
+    </div>
+    <div class="row gx-1">
+      <div class="col-12">
+        <table class="table table-dark table-striped table-bordered table-hover">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1">Fecha Recibo</th>
+              <th [hidden]="Customer.ShortName === 'UNIPRES'" class="px-0 py-1">Contenedor</th>
+              <th [hidden]="Customer.ShortName !== 'RABBIT'" class="px-0 py-1">SKU</th>
+              <th [hidden]="Customer.ShortName !== 'RABBIT'" class="px-0 py-1">EAN</th>
+              <th class="px-0 py-1">Descripción</th>
+              <th class="px-0 py-1">Factura</th>
+              <th [hidden]="Customer.ShortName === 'UNIPRES'" class="px-0 py-1">Load</th>
+              <th [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-1">N° Parte</th>
+              <th class="px-0 py-1">SNP</th>
+              <th [hidden]="Customer.ShortName !== 'UNIPRES'" class="px-0 py-1">RAN</th>
+              <th [hidden]="Customer.ShortName === 'UNIPRES'" class="px-0 py-1">N° Pallet</th>
+              <th [hidden]="Customer.ShortName === 'UNIPRES'" class="px-0 py-1">Lote</th>
+              <th [hidden]="Customer.ShortName === 'UNIPRES'" class="px-0 py-1">Exp.</th>
+              <th [hidden]="Customer.ShortName === 'RABBIT' || Customer.ShortName === 'UNIPRES'" class="px-0 py-1">Serial</th>
+              <th class="px-0 py-1">Peso</th>
+              <th class="px-0 py-1">Total</th>
+              <th class="px-0 py-1">UOM</th>
+              <th class="px-0 py-1">Detalles</th>
+              <th class="px-0 py-1" [hidden]="User.Role.valueOf() > 6">Editar</th>
+              <th class="px-0 py-1" [hidden]="Customer.ShortName === 'UNIPRES' || Customer.ShortName === 'RABBIT' || Customer.ShortName === 'ITOCHU'">Etiqueta</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (Inbound of Inbounds | filter:busqueda | paginate: { id:"MaterialsOrProducts", itemsPerPage:itemsPerPage, currentPage: pages }; track Inbound) {
+              <tr class="text-center lh-1">
+                <td class="px-0 py-2">{{Inbound.InboundDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                <td [hidden]="Customer.ShortName === 'UNIPRES'" class="px-0 py-2">{{Inbound.Container}}</td>
+                <td [hidden]="Customer.ShortName !== 'RABBIT'" class="px-0 py-2">{{Inbound.SKU === 0 ? 'N/A' : Inbound.SKU}}</td>
+                <td [hidden]="Customer.ShortName !== 'RABBIT'" class="px-0 py-2">{{Inbound.EAN === '' ? 'N/A' : Inbound.EAN}}</td>
+                <td class="px-0 py-2">{{Inbound.Description}}</td>
+                <td class="px-0 py-2">{{Inbound.Invoice}}</td>
+                <td [hidden]="Customer.ShortName === 'UNIPRES'" class="px-0 py-2">{{Inbound.Load === "" ? "N/A" : Inbound.Load}}</td>
+                <td [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-2">{{Inbound.PartNumber}}</td>
+                <td class="px-0 py-2">{{Inbound.SNP}}</td>
+                <td [hidden]="Customer.ShortName !== 'UNIPRES'" class="px-0 py-2">{{Inbound.RAN}}</td>
+                <td [hidden]="Customer.ShortName === 'UNIPRES'" class="px-0 py-2">{{Inbound.UserPalletNumber}}</td>
+                <td [hidden]="Customer.ShortName === 'UNIPRES'" class="px-0 py-2">{{Inbound.Lot}}</td>
+                <td [hidden]="Customer.ShortName === 'UNIPRES'" class="px-0 py-2">{{Inbound.ExpirationDate === null ? "N/A" : Inbound.ExpirationDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                <td [hidden]="Customer.ShortName === 'RABBIT' || Customer.ShortName === 'UNIPRES'" class="px-0 py-2">{{Inbound.SerialNumber}}</td>
+                <td class="px-0 py-2">{{Inbound.FinalWeight}} {{Inbound.FinalWeightUnit}}</td>
+                <td class="px-0 py-2">{{Inbound.TotalQuantity | number}}</td>
+                <td class="px-0 py-2">{{Inbound.UnitOfMeasurement}}</td>
+                <td class="px-0 py-1">
+                  <button id="Select" class="btn btn-sm btn-secondary py-0 my-0" data-bs-toggle="modal" data-bs-target="#InboundDetailModal" (click)="SelectOneInboundItem(Inbound,'View')">
+                    <i class="bi bi-three-dots py-0 my-0"></i>
+                  </button>
+                </td>
+                <td class="px-0 py-1" [hidden]="User.Role.valueOf() > 6">
+                  <button id="Edit" class="btn btn-sm btn-secondary py-0" (click)="SelectOneInboundItem(Inbound,'Edit')">
+                    <i class="bi bi-pencil-square p-0 m-0"></i>
+                  </button>
+                </td>
+                <td class="px-0 py-1" [hidden]="Customer.LabelType === 0">
+                  <button id="PrintLabels" class="btn btn-sm py-0" (click)="SetOneLabel(Inbound.PalletFolio)">
+                    <i class="bi bi-printer-fill py-0"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section [hidden]="Type !== 2">
+    <div class="row gx-1">
+      <div class="col-12">
+        <table class="table table-dark table-striped table-bordered table-hover">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1">Fecha Recibo</th>
+              <th class="px-0 py-1">Descripción</th>
+              <th class="px-0 py-1">Factura</th>
+              <th class="px-0 py-1">Remisión</th>
+              <th class="px-0 py-1">Orden de Compra</th>
+              <th class="px-0 py-1">Cantidad (Pzas)</th>
+              <th class="px-0 py-1">Estatus</th>
+              <th class="px-0 py-1" [hidden]="User.Role.valueOf() > 6">Editar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (Inbound of PackagingMaterialInbounds | filter:busqueda | paginate: { id:"PackagingMaterial", itemsPerPage:itemsPerPage, currentPage: pages }; track Inbound) {
+              <tr class="text-center lh-1">
+                <td class="px-0 py-2">{{Inbound.InboundDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                <td class="px-0 py-2">{{Inbound.Description}}</td>
+                <td class="px-0 py-2">{{Inbound.Invoice}}</td>
+                <td class="px-0 py-2">{{Inbound.Referral}}</td>
+                <td class="px-0 py-2">{{Inbound.PurchaseOrder}}</td>
+                <td class="px-0 py-2">{{Inbound.TotalQuantity | number}}</td>
+                <td class="px-0 py-2">{{Inbound.Status === "Active" ? "Completo" : "Pendiente"}}</td>
+                <td class="px-0 py-1" [hidden]="User.Role.valueOf() > 6">
+                  <button id="Edit" class="btn btn-sm btn-secondary py-0" (click)="SelectOneInboundItem(Inbound,'Edit')" [disabled]="Inbound.Status === 'Active'">
+                    <i class="bi bi-pencil-square p-0 m-0"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section [hidden]="Type !== 3"></section>
+</div>
+
+
+<!-- Inbound Detail Modal -->
+<div class="modal fade" id="InboundDetailModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Detalle de Recibo</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="InboundDate" class="form-label">Fecha Recibo</label>
+            <input id="InboundDate" type="text" class="form-control form-control-sm w-100" readonly [value]="FormatingDate(SelectedItem.InboundDate)">
+          </div>
+          <div class="col-1">
+            <label for="SKU" class="form-label">SKU</label>
+            <input id="SKU" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.SKU === 0 ? 'N/A' : SelectedItem.SKU">
+          </div>
+          <div class="col-2">
+            <label for="EAN" class="form-label">EAN</label>
+            <input id="EAN" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.EAN === '' ? 'N/A' : SelectedItem.EAN">
+          </div>
+          <div class="col-1">
+            <label for="SNP" class="form-label">SNP</label>
+            <input id="SNP" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.SNP">
+          </div>
+          <div class="col-3">
+            <label for="PartNumber" class="form-label">N° Parte</label>
+            <input id="PartNumber" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.PartNumber">
+          </div>
+          <div class="col-1">
+            <label for="RAN" class="form-lable">RAN</label>
+            <input id="RAN" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.RAN">
+          </div>
+          <div class="col-2">
+            <label for="Equivalent" class="form-label">Equivalente</label>
+            <input id="Equivalent" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.Equivalent === '' ? 'N/A' : SelectedItem.Equivalent">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="Container" class="form-label">Contenedor</label>
+            <input id="Container" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.Container">
+          </div>
+          <div class="col-2">
+            <label for="Invoice" class="form-lable">Factura</label>
+            <input id="Invoice" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.Invoice">
+          </div>
+          <div class="col-1">
+            <label for="UserPalletNumber" class="form-lable">N° Pallet</label>
+            <input id="UserPalletNumber" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.UserPalletNumber">
+          </div>
+          <div class="col-2">
+            <label for="SerialNumber" class="form-lable">N° Serial</label>
+            <input id="SerialNumber" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.SerialNumber">
+          </div>
+          <div class="col-5">
+            <label for="Description" class="form-label">Descripción</label>
+            <input id="Description" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.Description">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-1">
+            <label for="Lot" class="form-lable">Lote</label>
+            <input id="Lot" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.Lot">
+          </div>
+          <div class="col-2">
+            <label for="PackingList" class="form-lable">Packing List</label>
+            <input id="PackingList" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.PackingList">
+          </div>
+          <div class="col-2">
+            <label for="Origin" class="form-lable">Origen</label>
+            <input id="Origin" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.Origin">
+          </div>
+          <div class="col-2">
+            <label for="Destination" class="form-lable">Destino</label>
+            <input id="Destination" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.Destination">
+          </div>
+          <div class="col-2">
+            <label for="InitWeight" class="form-lable">Peso Inicial</label>
+            <input id="InitWeight" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.InitWeight === 0 ? 'N/A' : SelectedItem.InitWeight.valueOf() +' '+ SelectedItem.InitWeightUnit.valueOf()">
+          </div>
+          <div class="col-1">
+            <label for="TareWeight" class="form-lable">Peso Tara</label>
+            <input id="TareWeight" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.InitWeight === 0 ? 'N/A' : SelectedItem.TareWeight.valueOf() +' '+ SelectedItem.FinalWeightUnit.valueOf()">
+          </div>
+          <div class="col-2">
+            <label for="FinalWeight" class="form-lable">Peso Final</label>
+            <input id="FinalWeight" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.FinalWeight === 0 ? 'N/A' : SelectedItem.FinalWeight.valueOf() +' '+ SelectedItem.FinalWeightUnit.valueOf()">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="ManufactureDate" class="form-lable">Fecha Prod.</label>
+            <input id="ManufactureDate" [type]="SelectedItem.ManufatureDate === null ? 'text':'date'" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.ManufatureDate === null ? 'N/A' : SelectedItem.ManufatureDate">
+          </div>
+          <div class="col-2">
+            <label for="ExpirationDate" class="form-lable">Fecha Exp.</label>
+            <input id="ExpirationDate" [type]="SelectedItem.ExpirationDate === null ? 'text':'date'" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.ExpirationDate === null ? 'N/A' : SelectedItem.ExpirationDate">
+          </div>
+          <div class="col-2">
+            <label for="ItemBlockingByExpirationDate" class="form-lable">Fecha Bloq.</label>
+            <input id="ItemBlockingByExpirationDate" [type]="SelectedItem.ExpirationDate === null ? 'text':'date'" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.ExpirationDate === null ? 'N/A' : SelectedItem.ItemBlockingByExpiration">
+          </div>
+          <div class="col-2">
+            <label for="ExpirtionDateAlert" class="form-lable">Alerta Fecha Exp.</label>
+            <input id="ExpirtionDateAlert" [type]="SelectedItem.ExpirationDate === null ? 'text':'date'" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.ExpirationDate === null ? 'N/A' : SelectedItem.ExpirationDateAlert">
+          </div>
+          <div class="col-2">
+            <label for="PurchaseOrder" class="form-lable">OC.</label>
+            <input id="PurchaseOrder" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.PurchaseOrder">
+          </div>
+          <div class="col-2">
+            <label for="IMMEX" class="form-lable">IMMEX</label>
+            <input id="IMMEX" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.IMMEX === true ? 'ACTIVO' :'INACTIVO'">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-1">
+            <label for="Grade" class="form-lable">Grade</label>
+            <input id="Grade" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.Grade">
+          </div>
+          <div class="col-1">
+            <label for="Load" class="form-lable">Load</label>
+            <input id="Load" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.Load">
+          </div>
+          <div class="col-2">
+            <label for="SlitWidth" class="form-lable">Ancho</label>
+            <input id="SlitWidth" type="text" class="form-control form-control-sm w-100" readonly value="{{SelectedItem.SlitWidth}} {{SelectedItem.SlitWidthUnit}}">
+          </div>
+          <div class="col-2">
+            <label for="JOB" class="form-lable">JOB</label>
+            <input id="JOB" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.JOB">
+          </div>
+          <div class="col-2">
+            <label for="UOM" class="form-lable">Unidad Minima</label>
+            <input id="UOM" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.UnitOfMeasurement">
+          </div>
+          <div class="col-3">
+            <label for="CDN" class="form-lable">Pedimento</label>
+            <input id="CDN" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.CDN">
+          </div>
+          <div class="col-1">
+            <label for="Status" class="form-lable">Estatus</label>
+            <input id="Status" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.Status">
+          </div>
+        </div>
+        <div class="row gx-1">
+          <div class="col-4">
+            <label for="Stock" class="form-lable">Cantidad Cajas</label>
+            <input id="Stock" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.BoxesQuantity">
+          </div>
+          <div class="col-4">
+            <label for="Stock" class="form-lable">Cantidad Piezas</label>
+            <input id="Stock" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.PartsQuantity">
+          </div>
+          <div class="col-4">
+            <label for="Stock" class="form-lable">Cantidad Total</label>
+            <input id="Stock" type="text" class="form-control form-control-sm w-100" readonly [value]="SelectedItem.TotalQuantity">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" (click)="CleanSelectedItem()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

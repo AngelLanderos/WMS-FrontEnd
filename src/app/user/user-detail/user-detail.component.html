@@ -1,0 +1,149 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row">
+    <div class="col-4 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Detalle de Usuario</h5>
+    </div>
+    <div class="col-4">
+      <h6></h6>
+    </div>
+    <div class="col-4 d-flex align-items-center justify-content-end">
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault" [(ngModel)]="EditUser" (change)="EnableFormtoEdit()" [disabled]="DetailUser.Role<=CurrentUser.Role || (DetailUser.Status === 'Inactive' && CurrentUser.Role.valueOf()>6)">
+        <label class="form-check-label" for="switchCheckDefault">Editar Usuario</label>
+      </div>
+    </div>
+  </div>
+  <form [formGroup]="UpdateUserForm" (ngSubmit)="OnSubmit()">
+    <div class="row gx-1">
+      <div class="col-1">
+        <label for="Employee_ID" class="form-label">N° Nomina</label>
+        <input id="Employee_ID" type="number" formControlName="Employee_ID" class="form-control form-control-sm w-100" [readOnly]="CurrentUser.Area!=='DEVELOPMENT'">
+      </div>
+      <div class="col-2">
+        <label for="Name" class="form-label">Nombre</label>
+        <input id="Name" type="text" formControlName="Name" class="form-control form-control-sm w-100">
+      </div>
+      <div class="col-2">
+        <label for="LastName" class="form-label">1° Apellido</label>
+        <input id="LastName" type="text" formControlName="LastName" class="form-control form-control-sm w-100">
+      </div>
+      <div class="col-2">
+        <label for="SecondLastName" class="form-label">2° Apellido</label>
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <input type="checkbox" class="form-check-input m-0" [checked]="SecondLastNameChekedBand" [disabled]="!EditUser" (change)="ChangeSecondLastNameStatus()">
+          </span>
+          <input id="SecondLastName" type="text" formControlName="SecondLastName" class="form-control form-control-sm">
+        </div>
+      </div>
+      <div class="col-2">
+        <label for="Department" class="form-label">Departamento</label>
+        <select name="" id="Department" formControlName="Department" class="form-select form-select-sm w-100">
+          <option value="Operations">Operaciones</option>
+          <option value="CL Sales">Ventas CL</option>
+        </select>
+      </div>
+      <div class="col-3">
+        <label for="Area" class="form-label">Área</label>
+        <select name="" id="Department" formControlName="Area" class="form-select form-select-sm w-100">
+          <option value="LC-AGS">LC-AGS</option>
+          <option value="RPK-2">RPK-2</option>
+          <option value="TEXAS INSTRUMENTS">TI</option>
+          <option value="SUMITOMO">SHMM</option>
+          <option value="LEÓN">LEÓN</option>
+          <option value="RETOÑO">RETOÑO</option>
+          <option value="LOGISTICS ENGINEERING">PROYECTOS</option>
+          <option value="SALES">VENTAS</option>
+          <option value="DEVELOPMENT">DESARROLLO</option>
+        </select>
+      </div>
+    </div>
+    <div class="row gx-1 mt-1">
+      <div class="col-2">
+        <label for="Role" class="form-label">Rol</label>
+        <select name="" id="Role" formControlName="Role" class="form-select form-select-sm w-100" (change)="GetPosiblesBosses()">
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+          <option value="11">11</option>
+          <option value="12">12</option>
+          <option value="13">13</option>
+          <option value="14">14</option>
+        </select>
+      </div>
+      <div class="col-2">
+        <label for="Position" class="form-label">Puesto</label>
+        <select name="" id="Position" formControlName="Position" class="form-select form-select-sm w-100" (change)="ChangeRolByPosition()">
+          <option [hidden]="CurrentUser.Role.valueOf() > 0" value="Developer">Desarrollador</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 1" value="General Manager">Director General</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 2" value="Director of Operations">Director de Operaciones</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 3" value="Deputy General Manager">Gernete General Adjunto</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 4" value="Sr. Manager">Gerente Sr.</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 5" value="Manager">Gerente</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 6" value="Jr. Manager">Gerente Jr.</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 7" value="Management Assistant">Asistente Gerencial</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 8" value="Warehouse Supervisor">Jefe de Almacén</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 9" value="Supervisor">Supervisor</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 10" value="Operations Leader">Lider de Operaciones</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 11" value="Quality Inspector">Inspector de Calidad</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 12" value="Data Entry Clerk">Capturista</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 13" value="Forklift Operator">Montacarguista</option>
+          <option [hidden]="CurrentUser.Role.valueOf() > 14" value="Warehouse Clerk">Almacenista</option>
+        </select>
+      </div>
+      <div class="col-3">
+        <label for="Boss" class="form-label">Jefe Directo</label>
+        <!-- <input id="Boss" type="text"  class="form-control form-control-sm w-100"> -->
+        <select name="" id="Boss" formControlName="Boss" class="form-select form-select-sm w-100">
+          @for (Boss of Bosses; track Boss) {
+            <option value="{{Boss.Employee_ID}}">{{Boss.Name}} {{Boss.LastName}}</option>
+          }
+        </select>
+      </div>
+      <div class="col-3">
+        <label for="Mail" class="form-label">Correo</label>
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <input type="checkbox" class="form-check-input m-0" [checked]="MailChekedBand" [disabled]="!EditUser" (change)="ChangeMailStatus()">
+          </span>
+          <input id="Mail" type="text" formControlName="Mail" class="form-control form-control-sm">
+        </div>
+      </div>
+      <div class="col-1">
+        <label for="Type" class="form-label">Tipo de Usuario</label>
+        <select name="" id="Type" formControlName="Type" class="form-select form-select-sm w-100">
+          <option value="Admin" [hidden]="CurrentUser.Role.valueOf()>1">Administrador</option>
+          <option value="General">General</option>
+          <option value="ReadOnly">Solo lectura</option>
+        </select>
+      </div>
+      <div class="col-1">
+        <label for="Status" class="form-label">Estatus</label>
+        <select name="" id="Status" formControlName="Status" class="form-select form-select-sm w-100">
+          <option value="New">Nuevo</option>
+          <option value="Active">Activo</option>
+          <option value="Inactive">Inactivo</option>
+          <option value="Suspended">Suspendido</option>
+          <option value="Training">Entrenamiento</option>
+          <option value="Deleted">Eliminado</option>
+        </select>
+      </div>
+    </div>
+    <div class="row gx-1 mt-1">
+      <button class="btn btn-sm btn-success">Actualizar Usuario</button>
+    </div>
+  </form>
+
+</div>

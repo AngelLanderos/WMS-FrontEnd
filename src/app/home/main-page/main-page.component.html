@@ -1,0 +1,57 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <section [hidden]="ViewBand">
+    <div class="row">
+      <div class="col-12">
+        <button id="ChangeWarehouse" class="btn btn-sm btn-secondary w-100" (click)="ChangeViewBand()" [hidden]="User.Role.valueOf() > 4">Cambiar de Almacén</button>
+      </div>
+    </div>
+    <div class="row mt-1 g-1">
+      @for (Customer of Customers; track Customer) {
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 col-xxl-2">
+          <div class="card">
+            <h5 style="font-size: 1.1em" class="card-header text-center py-1">
+              {{Customer.ShortName}}
+            </h5>
+            <div class="card-body">
+              <p class="text-secondary mb-0">Acciones:</p>
+              <select name="" id="" class="form-select form-select-sm w-100 mt-0" #option (change)="GoTo(option.value,Customer.ShortName,Customer._id)">
+                <option value="0" disabled selected>Seleccione una opción</option>
+                <option value="1">Inventario</option>
+                <option value="7" [hidden]="Customer.ShortName === 'UNIPRES'">Plan de Recibos (ASN)</option>
+                <option value="2">Recibo</option>
+                <option value="5" [hidden]="Customer.ShortName === 'UNIPRES'">Modulación</option>
+                <option value="4" [hidden]="Customer.ShortName === 'UNIPRES'">Requerimiento</option>
+                <option value="9" [hidden]="Customer.ShortName === 'UNIPRES'">Recolección</option>
+                <option value="10" [hidden]="Customer.ShortName === 'UNIPRES'">Inspección</option>
+                <option value="6">Plan de Embarques</option>
+                <option value="3">Salida</option>
+                <option value="8" [hidden]="User.Role.valueOf() > 10 && User.Role.valueOf() !== 12">Catálogo</option>
+                <!-- <option value="11" [hidden]="User.Role.valueOf() > 10 && User.Role.valueOf() !== 12">Conteo Ciclico</option> -->
+                <option value="11" [hidden]="User.Role.valueOf() > 10 && User.Role.valueOf() !== 12">Conteo Ciclico</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+  <section [hidden]="!ViewBand">
+    <div class="row g-1">
+      @for (Warehouse of Warehouses; track Warehouse) {
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 col-xxl-2">
+          <div class="card">
+            <h5 class="card-header text-center py-1">
+              {{Warehouse.Name}}
+            </h5>
+            <div class="card-body row gx-1">
+              <div class="col-12">
+                <button id="Select" class="btn btn-sm w-100" (click)="SelectWarehouse(Warehouse.Name)">Seleccionar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+</div>

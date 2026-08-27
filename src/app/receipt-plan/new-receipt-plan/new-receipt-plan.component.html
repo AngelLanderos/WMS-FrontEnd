@@ -1,0 +1,68 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Nuevo Plan de Recibos (ASN)</h5>
+      <!-- <button id="Settings" type="button" class="btn btn-sm btn-secondary py-0 px-1 ms-2" data-bs-toggle="modal" data-bs-target="#SettingsModal"><i class="bi bi-gear-fill"></i></button> -->
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <!-- <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel="" id="Container"></pagination-controls> -->
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="6">6</option>
+            <option value="12">12</option>
+            <option value="18">18</option>
+            <option value="24">24</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <div class="col-12">
+      <button id="Add" class="btn btn-sm w-100"  data-bs-toggle="modal" data-bs-target="#FileModal"><i class="bi bi-plus-circle-fill"></i> Crear Nuevo ASN</button>
+    </div>
+  </div>
+</div>
+
+<!-- File Modal -->
+<div class="modal fade" id="FileModal" data-bs-backdrop="static" data-bs-theme="dark" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Mediante Archivo</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="input-group">
+            <input type="file" class="form-control form-control-sm w-50" name="myfile" (change)="OnChange($event)">
+            <input type="date" name="" id="ETA" placeholder="ETA" class="form-control form-control-sm w-25" #ETA>
+            <input type="text" name="" id="Container"  placeholder="Contenedor" class="form-control form-control-sm w-25" #Container>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="Save" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" (click)="UploadFile(ETA.value,Container.value)">Cargar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- File Modal -->

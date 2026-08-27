@@ -1,0 +1,97 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row">
+    <div class="col-4 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Editar Almacén</h5>
+    </div>
+    <div class="col-4 d-flex align-items-center justify-content-center">
+    </div>
+    <div class="col-4 d-flex align-items-center justify-content-end">
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault" [(ngModel)]="EditWarehouse" (change)="EnableFormToEdit()">
+        <label class="form-check-label" for="switchCheckDefault">Editar Almacén</label>
+      </div>
+    </div>
+  </div>
+  <form [formGroup]="EditWarehouseForm" (ngSubmit)="OnSubmit()">
+    <div class="row gx-1">
+      <div class="col-2">
+        <label for="WarehouseName" class="form-label">Nombre Almacén</label>
+        <input id="WarehouseName" type="text" formControlName="Name" class="form-control form-control-sm w-100">
+      </div>
+      <div class="col-2">
+        <label for="ZipCode" class="form-label">Código Postal</label>
+        <input id="ZipCode" type="text" formControlName="ZipCode" class="form-control form-control-sm w-100" (change)="FindZipCode()">
+      </div>
+      <div class="col-2">
+        <label for="Country" class="form-label">País</label>
+        <input id="Country" type="text" formControlName="Country" class="form-control form-control-sm w-100">
+      </div>
+      <div class="col-2">
+        <label for="State" class="form-label">Estado</label>
+        <select name="State" id="State" formControlName="State" class="form-select form-select-sm w-100">
+          <option value="">Selecciona una opción</option>
+          @for (State of States; track State) {
+            <option value="{{State}}">{{State}}</option>
+          }
+        </select>
+        <!-- <input id="State" type="text"  class="form-control form-control-sm w-100"> -->
+      </div>
+      <div class="col-2">
+        <label for="Municipality" class="form-label">Município</label>
+        <select name="Municipality" id="Municipality" formControlName="Municipality" class="form-select form-select-sm w-100">
+          <option value="">Selecciona una opción</option>
+          @for (Municipality of Municipalitys; track Municipality) {
+            <option value="{{Municipality}}">{{Municipality}}</option>
+          }
+        </select>
+        <!-- <input id="Municipality" type="text"  class="form-control form-control-sm w-100"> -->
+      </div>
+      <div class="col-2">
+        <label for="City" class="form-label">Ciudad</label>
+        <input id="City" type="text" formControlName="City" class="form-control form-control-sm w-100">
+      </div>
+    </div>
+    <div class="row gx-1 mt-1">
+      <div class="col-3">
+        <label for="Colony" class="form-label">Colonia</label>
+        <select name="Colony" id="Colony" formControlName="Colony" class="form-select form-select-sm w-100">
+          <option value="">Selecciona una opción</option>
+          @for (Colony of Colonys; track Colony) {
+            <option value="{{Colony}}">{{Colony}}</option>
+          }
+        </select>
+        <!-- <input id="Colony" type="text"  class="form-control form-control-sm w-100"> -->
+      </div>
+      <div class="col-3">
+        <label for="Street" class="form-label">Calle</label>
+        <input id="Street" type="text" formControlName="Street" class="form-control form-control-sm w-100">
+      </div>
+      <div class="col-3">
+        <label for="OutNumber" class="form-label">Número</label>
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">Ext.</span>
+          <input id="OutNumber" type="text" formControlName="OutNumber" class="form-control form-control-sm">
+          <span class="input-group-text px-2 py-0">Int.</span>
+          <input id="InNumber" type="text" formControlName="InNumber" class="form-control form-control-sm">
+        </div>
+      </div>
+      <div class="col-3">
+        <label for="Status" class="form-label">Status</label>
+        <!-- <input id="Status" type="text" formControlName="Status" class="form-control form-control-sm w-100"> -->
+        <select name="Status" id="Status" formControlName="Status" class="form-select form-select-sm w-100">
+          <option [value]="true">Activo</option>
+          <option [value]="false">Inactivo</option>
+        </select>
+      </div>
+    </div>
+    <div class="row gx-1 mt-1" [hidden]="!EditWarehouse">
+      <div class="col-12">
+        <button type="submit" class="btn btn-sm btn-success w-100" [disabled]="!EditWarehouse">Guardar Cambios</button>
+      </div>
+    </div>
+  </form>
+</div>

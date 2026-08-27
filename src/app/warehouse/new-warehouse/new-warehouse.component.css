@@ -1,0 +1,11 @@
+*:not(button){
+  color: whitesmoke;
+}
+
+label{
+  margin: 0;
+}
+
+span{
+  height: 1.98em;
+}

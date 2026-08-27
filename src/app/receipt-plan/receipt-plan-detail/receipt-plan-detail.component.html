@@ -1,0 +1,88 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Detalles Plan de Recibos (ASN)</h5>
+      <button type="button" class="btn btn-sm btn-secondary py-0 px-1 ms-2" data-bs-toggle="modal" data-bs-target="#SettingsModal"><i class="bi bi-gear-fill"></i></button>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel=""></pagination-controls>
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row gx-1">
+    <div class="col-12">
+      <button id="NewASNInbound" class="btn btn-sm btn-secondary w-100" [disabled]="OnTransitBand" (click)="GoToASNInbound()">Recibir Mediante ASN</button>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <div class="col-12">
+      <table class="table table-dark table-striped table-bordered">
+        <thead>
+          <tr class="text-center lh-1">
+            <th class="px-0 py-1">ETA</th>
+            <th class="px-0 py-1" [hidden]="ASNType === 'VMI'">PO</th>
+            <th class="px-0 py-1" [hidden]="ASNType === 'VMI'">Load</th>
+            <th class="px-0 py-1" [hidden]="ASNType === 'VMI'">N° Pallet</th>
+            <th class="px-0 py-1">N° Parte</th>
+            <th class="px-0 py-1">Equivalente</th>
+            <th class="px-0 py-1" [hidden]="ASNType === 'VMI'">N° Serial</th>
+            <th class="px-0 py-1" [hidden]="ASNType === 'VMI'">Lote</th>
+            <th class="px-0 py-1">SNP</th>
+            <th class="px-0 py-1" [hidden]="ASNType === 'VMI'">Peso Inicial</th>
+            <th class="px-0 py-1" [hidden]="ASNType === 'VMI'">Tara</th>
+            <th class="px-0 py-1" [hidden]="ASNType === 'VMI'">Peso Final</th>
+            <th class="px-0 py-1">Cant. Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (Detail of ReceiptPlanDetails | filter:busqueda | paginate:{itemsPerPage:itemsPerPage,currentPage:pages}; track Detail){
+            <tr class="text-center lh-1">
+              <td class="px-0 py-1">{{Detail.ScheduledReceiptDate | date :"dd/MM/yyyy":"UTC"}}</td>
+              <td class="px-0 py-1" [hidden]="ASNType === 'VMI'">{{Detail.PurchaseOrder}}</td>
+              <td class="px-0 py-1" [hidden]="ASNType === 'VMI'">{{Detail.Load}}</td>
+              <td class="px-0 py-1" [hidden]="ASNType === 'VMI'">{{Detail.UserPalletNumber}}</td>
+              <td class="px-0 py-1">{{Detail.PartNumber}}</td>
+              <td class="px-0 py-1">{{Detail.Equivalent === "" || Detail.Equivalent === "N/A" || Detail.Equivalent === null ? "N/A" : Detail.Equivalent}}</td>
+              <td class="px-0 py-1" [hidden]="ASNType === 'VMI'">{{Detail.SerialNumber}}</td>
+              <td class="px-0 py-1" [hidden]="ASNType === 'VMI'">{{Detail.Lot}}</td>
+              <td class="px-0 py-1">{{Detail.SNP}}</td>
+              <td class="px-0 py-1" [hidden]="ASNType === 'VMI'">{{Detail.InitWeight}} {{Detail.InitWeightUnit}}</td>
+              <td class="px-0 py-1" [hidden]="Detail.TareWeight === 0 || ASNType === 'VMI'">{{Detail.TareWeight}} {{Detail.FinalWeightUnit}}</td>
+              <td class="px-0 py-1" [hidden]="Detail.TareWeight !== 0 || ASNType === 'VMI'">N/A</td>
+              <td class="px-0 py-1" [hidden]="ASNType === 'VMI'">{{Detail.FinalWeight}} {{Detail.FinalWeightUnit}}</td>
+              <td class="px-0 py-1">{{Detail.Quantity | number}}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+

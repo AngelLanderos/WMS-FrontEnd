@@ -1,0 +1,16 @@
+*:not(button){
+  color: whitesmoke;
+}
+
+#Select:hover{
+  background-color: rgb(25, 135, 84);
+}
+
+#Edit:hover{
+  background-color: rgb(13, 110, 253);
+}
+
+#Add:hover{
+  background-color: rgb(255, 255, 255);
+  color: black;
+}

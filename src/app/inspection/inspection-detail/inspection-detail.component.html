@@ -1,0 +1,93 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Detalles de Inspección</h5>&nbsp;<h6 id="RequirementName">({{InspectionName}})</h6>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel=""></pagination-controls>
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row gx-1">
+    <div class="col-12">
+      <button id="Select" class="btn btn-sm btn-secondary w-100"  (click)="StartInspection()"><i class="bi bi-list-check"></i> Inspecciónar</button>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <div class="col-12">
+      <table class="table table-dark table-striped table-bordered">
+        <thead>
+          <tr class="text-center lh-1">
+            <th [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-1">Folio</th>
+            <th class="px-0 py-1">ETD</th>
+            <th [hidden]="Customer.ShortName !== 'RABBIT'" class="px-0 py-1">SKU</th>
+            <th class="px-0 py-1">EAN</th>
+            <th class="px-0 py-1">Descripción</th>
+            <th [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-1">N° Parte</th>
+            <th [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-1">Lote</th>
+            <th [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-1">N° Pallet</th>
+            <th [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-1">N° Serial</th>
+            <th [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-1">Factura</th>
+            <th class="px-0 py-1">SNP</th>
+            <th [hidden]="Customer.ShortName !== 'RABBIT'" class="px-0 py-1">Cajas</th>
+            <th [hidden]="Customer.ShortName !== 'RABBIT'" class="px-0 py-1">Piezas</th>
+            <th class="px-0 py-1">Total</th>
+            <th class="px-0 py-1">UOM</th>
+            <th class="px-0 py-1">Ubicación</th>
+            <th class="px-0 py-1">Exp.</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (InspectDetail of InspectionDetails | filter:busqueda | paginate:{itemsPerPage:itemsPerPage, currentPage:pages}; track InspectDetail) {
+            <tr class="text-center lh-1">
+              <td [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-1">{{InspectDetail.InspectionFolio}}</td>
+              <td class="px-0 py-1">{{InspectDetail.DeliveryDate | date :"dd/MM/yyyy":"UTC"}}</td>
+              <td [hidden]="Customer.ShortName !== 'RABBIT'" class="px-0 py-1">{{InspectDetail.SKU === 0 ? "N/A" : InspectDetail.SKU}}</td>
+              <td class="px-0 py-1">{{InspectDetail.EAN === "" ? "N/A" : InspectDetail.EAN}}</td>
+              <td class="px-0 py-1">{{InspectDetail.Description}}</td>
+              <td [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-1">{{InspectDetail.PartNumber}}</td>
+              <td [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-1">{{InspectDetail.Lot}}</td>
+              <td [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-1">{{InspectDetail.UserPalletNumber}}</td>
+              <td [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-1">{{InspectDetail.SerialNumber}}</td>
+              <td [hidden]="Customer.ShortName === 'RABBIT'" class="px-0 py-1">{{InspectDetail.Invoice}}</td>
+              <td class="px-0 py-1">{{InspectDetail.SNP}}</td>
+              <td [hidden]="Customer.ShortName !== 'RABBIT'" class="{{GetBoxes(InspectDetail).valueOf() > 0 ? (InspectDetail.Status === 'No Stock' ? 'text-danger fw-bold text-info':'fw-bold text-info'):''}} px-0 py-1">{{GetBoxes(InspectDetail)}}</td>
+              <td [hidden]="Customer.ShortName !== 'RABBIT'" class="{{GetParts(InspectDetail).valueOf() > 0 ? (InspectDetail.Status === 'No Stock' ? 'text-danger fw-bold text-info':'fw-bold text-info'):''}} px-0 py-1">{{GetParts(InspectDetail)}}</td>
+              <td class="px-0 py-1">{{InspectDetail.PickedQuantity}}</td>
+              <td class="px-0 py-1">{{InspectDetail.UnitOfMeasurement}}</td>
+              <td class="{{InspectDetail.Status === 'No Stock' ? 'text-danger':'text-success'}} fw-bold px-0 py-1">{{InspectDetail.Location}}</td>
+              <td class="px-0 py-1">{{InspectDetail.ExpirationDate===null ? "N/A" : InspectDetail.ExpirationDate | date :"dd/MM/yyyy":"UTC"}}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

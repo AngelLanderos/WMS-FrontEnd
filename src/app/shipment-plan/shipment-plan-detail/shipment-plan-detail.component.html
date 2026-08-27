@@ -1,0 +1,274 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Detalles Plan de Embarques</h5>&nbsp;<h6 id="RequirementName">({{ShipmentPlanName}})</h6>
+      <!-- <button type="button" class="btn btn-sm btn-secondary py-0 px-1 ms-2" data-bs-toggle="modal" data-bs-target="#SettingsModal"><i class="bi bi-gear-fill"></i></button> -->
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel="" id="Unipres" [hidden]="Customer.ShortName !== 'UNIPRES'"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel="" id="Others" [hidden]="Customer.ShortName === 'UNIPRES'"></pagination-controls>
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="InboundFilter" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <section [hidden]="Customer.ShortName !== 'UNIPRES'">
+    <div class="row gx-1">
+      <div class="col-12">
+        <button class="btn btn-sm btn-secondary w-100" (click)="PrintRANESList()">Imprimir Lista de Ranes</button>
+      </div>
+    </div>
+    <div class="row gx-1 mt-1">
+      <div class="col-12">
+        <table class="table table-dark table-striped table-bordered">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1">Fecha Entrega</th>
+              <th class="px-0 py-1">RAN</th>
+              <th class="px-0 py-1">N° Parte</th>
+              <th class="px-0 py-1">Descripción</th>
+              <th class="px-0 py-1">Factura</th>
+              <th class="px-0 py-1">Estatus</th>
+              <th class="px-0 py-1" [hidden]="User.Role.valueOf() > 6 && User.Role.valueOf() !== 8 && User.Role.valueOf() !== 12">Editar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ShipUnipres of ShipmentPlanDetails | filter: busqueda | paginate: {id:"Unipres",itemsPerPage:itemsPerPage, currentPage:pages}; track ShipUnipres) {
+              <tr class="text-center lh-1">
+                <td class="px-0">{{ShipUnipres.ScheduledDeliveryDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                <td class="px-0">{{ShipUnipres.RAN}}</td>
+                <td class="px-0">{{ShipUnipres.PartNumber}}</td>
+                <td class="px-0">{{ShipUnipres.Description}}</td>
+                <td class="px-0">{{ShipUnipres.Invoice}}</td>
+                <td class="px-0 fw-bold" [ngStyle]="{'color': SetStatusColor(ShipUnipres.Status)}">{{SetStatusText(ShipUnipres.Status)}}</td>
+                <td class="p-0 m-0" [hidden]="User.Role.valueOf() > 6 && User.Role.valueOf() !== 8 && User.Role.valueOf() !== 12">
+                  <button [disabled]="User.Role.valueOf() > 4 && ShipUnipres.Status === 'Shipped'" class="btn btn-sm btn-secondary mx-0 py-0 mt-1" data-bs-toggle="modal" data-bs-target="#ShipmentPlanEditModal" (click)="(SelectShipmentPlanItem(ShipUnipres))">
+                    <i class="bi bi-pencil-square"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section [hidden]="Customer.ShortName === 'UNIPRES'">
+    <div class="row gx-1 mt-1">
+      <button id="Select" class="btn btn-sm btn-secondary w-100" (click)="GoToShipmentPlanOutbound()" [hidden]="Customer.ShortName === 'RABBIT'"><i class="bi bi-truck"></i> Entregar Material</button>
+      <button id="Select" class="btn btn-sm btn-secondary w-100" (click)="DeliverMaterial()" [hidden]="Customer.ShortName !== 'RABBIT'"><i class="bi bi-truck"></i> Entregar Material</button>
+    </div>
+    <div class="row gx-1 mt-1">
+      <div class="col-12">
+        <table class="table table-dark table-striped table-bordered">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1">Fecha Entrega</th>
+              <th class="px-0 py-1">SKU</th>
+              <th class="px-0 py-1">EAN</th>
+              <th [hidden]="Customer.ShortName === 'RABBIT'" class="px-0">RAN</th>
+              <th class="px-0 py-1">N° Parte</th>
+              <th class="px-0 py-1">Descripción</th>
+              <th class="px-0 py-1">SNP</th>
+              <th class="px-0 py-1">Cant.</th>
+              <th class="px-0 py-1">Fecha Exp.</th>
+              <th [hidden]="Customer.ShortName === 'RABBIT'" class="px-0">Factura</th>
+              <th class="px-0 py-1">Serial</th>
+              <th class="px-0 py-1">Peso</th>
+              <th [hidden]="Customer.ShortName !== 'UNIPRES'" class="px-0">Estatus</th>
+              <th class="px-0 py-1" [hidden]="User.Role.valueOf() > 6 && User.Role.valueOf() !== 8 && User.Role.valueOf() !== 12">Editar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ShipOthers of ShipmentPlanDetails | filter: busqueda | paginate: {id:"Others",itemsPerPage:itemsPerPage, currentPage:pages}; track ShipOthers) {
+              <tr class="text-center lh-1">
+                <td class="px-0">{{ShipOthers.ScheduledDeliveryDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                <td class="px-0">{{ShipOthers.SKU}}</td>
+                <td class="px-0">{{ShipOthers.EAN}}</td>
+                <td [hidden]="Customer.ShortName === 'RABBIT'" class="px-0">{{ShipOthers.RAN}}</td>
+                <td class="px-0">{{ShipOthers.PartNumber}}</td>
+                <td class="px-0">{{ShipOthers.Description}}</td>
+                <td class="px-0">{{ShipOthers.SNP}}</td>
+                <td class="px-0">{{ShipOthers.Quantity}}</td>
+                <td class="px-0">{{ShipOthers.ExpirationDate === null ? "N/A" : ShipOthers.ExpirationDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                <td [hidden]="Customer.ShortName === 'RABBIT'" class="px-0">{{ShipOthers.Invoice}}</td>
+                <td class="px-0">{{ShipOthers.SerialNumber}}</td>
+                <td class="px-0">{{ShipOthers.Weight}} {{ShipOthers.WeightUnit}}</td>
+                <td [hidden]="Customer.ShortName !== 'UNIPRES'" class="px-0 fw-bold" [ngStyle]="{'color': SetStatusColor(ShipOthers.Status)}">{{SetStatusText(ShipOthers.Status)}}</td>
+                <td class="p-0 m-0" [hidden]="User.Role.valueOf() > 6 && User.Role.valueOf() !== 8 && User.Role.valueOf() !== 12">
+                  <button [disabled]="User.Role.valueOf() > 4 && ShipOthers.Status === 'Shipped'" id="Edit" class="btn btn-sm btn-secondary mx-0 py-0 mt-1" data-bs-toggle="modal" data-bs-target="#ShipmentPlanOEditModal" (click)="(SelectShipmentPlanItem(ShipOthers))">
+                    <i class="bi bi-pencil-square"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+
+<!-- Shipment Plan Edit Modal -->
+<div class="modal fade" id="ShipmentPlanEditModal" data-bs-backdrop="static" data-bs-keyboard="false" data-bs-theme="dark" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Editar Item de Plan de Embarque</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="ScheduledDeliveryDate" class="form-label">Fecha Entrega</label>
+            <input id="ScheduledDeliveryDate" type="date" class="form-control form-control-sm" [value]="FormatingDate(SelectedShipmentPlanItem.ScheduledDeliveryDate)" [readOnly]="SelectedShipmentPlanItem.Status === 'Shipped'" (change)="ScheduledDeliveryDateChange(InputScheduledDeliveryDate)" #InputScheduledDeliveryDate>
+          </div>
+          <div class="col-2">
+            <label for="PartNumber" class="form-label">N° Parte</label>
+            <input id="PartNumber" type="text" class="form-control form-control-sm" readonly [value]="SelectedShipmentPlanItem.PartNumber">
+          </div>
+          <div class="col-1">
+            <label for="RAN" class="form-label">RAN</label>
+            <input id="RAN" type="text" class="form-control form-control-sm" readonly [value]="SelectedShipmentPlanItem.RAN">
+          </div>
+          <div class="col-3">
+            <label for="Description" class="form-label">Descripción</label>
+            <input id="Description" type="text" class="form-control form-control-sm" readonly [value]="SelectedShipmentPlanItem.Description">
+          </div>
+          <div class="col-1">
+            <label for="SNP" class="form-label">SNP</label>
+            <input id="SNP" type="text" class="form-control form-control-sm" readonly [value]="SelectedShipmentPlanItem.SNP">
+          </div>
+          <div class="col-1">
+            <label for="Invoice" class="form-label">Factura</label>
+            <input id="Invoice" type="text" class="form-control form-control-sm" [readOnly]="User.Role.valueOf() > 6" [value]="SelectedShipmentPlanItem.Invoice">
+          </div>
+          <div class="col-2">
+            <label for="Status" class="form-label">Estatus</label>
+            <select name="Status" id="Status" class="form-select form-select-sm" [(ngModel)]="SelectedShipmentPlanItem.Status" [hidden]="SelectedShipmentPlanItem.Status === 'Shipped' && User.Role.valueOf() > 4">
+              <option value="Pending" [hidden]="SelectedShipmentPlanItem.Status === 'Received' || SelectedShipmentPlanItem.Status === 'Packing' || SelectedShipmentPlanItem.Status === 'Inspected' || SelectedShipmentPlanItem.Status === 'Closed' || SelectedShipmentPlanItem.Status === 'Shipped'">Pendiente</option>
+              <option value="Invoiced" [hidden]="SelectedShipmentPlanItem.Status === 'Received' || SelectedShipmentPlanItem.Status === 'Packing' || SelectedShipmentPlanItem.Status === 'Inspected' || SelectedShipmentPlanItem.Status === 'Closed' || SelectedShipmentPlanItem.Status === 'Shipped'">Facturado</option>
+              <option value="Received">Recibido</option>
+              <option value="Packing">Empacado</option>
+              <option value="Inspected">Inspeccionado</option>
+              <option value="Closed">Cerrado</option>
+              <option value="Shipped">Enviado</option>
+            </select>
+            <input id="Status" type="text" class="form-control form-control-sm" [value]="SelectedShipmentPlanItem.Status" [hidden]="SelectedShipmentPlanItem.Status !== 'Shipped' || User.Role.valueOf() < 4">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal" (click)="UpdateSelectedShipmentPlanItem()">Actualizar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shipment Plan Edit Modal -->
+<div class="modal fade" id="ShipmentPlanOEditModal" data-bs-backdrop="static" data-bs-keyboard="false" data-bs-theme="dark" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Editar Item de Plan de Embarque</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-2">
+            <label for="ScheduledDeliveryDate" class="form-label">Fecha Entrega</label>
+            <input id="ScheduledDeliveryDate" type="date" class="form-control form-control-sm" [value]="FormatingDate(SelectedShipmentPlanItem.ScheduledDeliveryDate)" [readOnly]="SelectedShipmentPlanItem.Status === 'Shipped'" (change)="ScheduledDeliveryDateChange(InputScheduledDeliveryDate)" #InputScheduledDeliveryDate>
+          </div>
+          <div class="col-2">
+            <label for="PartNumber" class="form-label">N° Parte</label>
+            <input id="PartNumber" type="text" class="form-control form-control-sm" readonly [value]="SelectedShipmentPlanItem.PartNumber">
+          </div>
+          <div class="col-1">
+            <label for="RAN" class="form-label">RAN</label>
+            <input id="RAN" type="text" class="form-control form-control-sm" readonly [value]="SelectedShipmentPlanItem.RAN">
+          </div>
+          <div class="col-3">
+            <label for="Description" class="form-label">Descripción</label>
+            <input id="Description" type="text" class="form-control form-control-sm" readonly [value]="SelectedShipmentPlanItem.Description">
+          </div>
+          <div class="col-1">
+            <label for="SNP" class="form-label">SNP</label>
+            <input id="SNP" type="text" class="form-control form-control-sm" readonly [value]="SelectedShipmentPlanItem.SNP">
+          </div>
+          <div class="col-1">
+            <label for="Invoice" class="form-label">Factura</label>
+            <input id="Invoice" type="text" class="form-control form-control-sm" [readOnly]="User.Role.valueOf() > 6" [value]="SelectedShipmentPlanItem.Invoice">
+          </div>
+          <div class="col-2">
+            <label for="Status" class="form-label">Estatus</label>
+            <select name="Status" id="Status" class="form-select form-select-sm" [(ngModel)]="SelectedShipmentPlanItem.Status" [hidden]="SelectedShipmentPlanItem.Status === 'Shipped' && User.Role.valueOf() > 4">
+              <option value="Pending" [hidden]="SelectedShipmentPlanItem.Status === 'Received' || SelectedShipmentPlanItem.Status === 'Packing' || SelectedShipmentPlanItem.Status === 'Inspected' || SelectedShipmentPlanItem.Status === 'Closed' || SelectedShipmentPlanItem.Status === 'Shipped'">Pendiente</option>
+              <option value="Invoiced" [hidden]="SelectedShipmentPlanItem.Status === 'Received' || SelectedShipmentPlanItem.Status === 'Packing' || SelectedShipmentPlanItem.Status === 'Inspected' || SelectedShipmentPlanItem.Status === 'Closed' || SelectedShipmentPlanItem.Status === 'Shipped'">Facturado</option>
+              <option value="Received">Recibido</option>
+              <option value="Packing">Empacado</option>
+              <option value="Inspected">Inspeccionado</option>
+              <option value="Closed">Cerrado</option>
+              <option value="Shipped">Enviado</option>
+            </select>
+            <input id="Status" type="text" class="form-control form-control-sm" [value]="SelectedShipmentPlanItem.Status" [hidden]="SelectedShipmentPlanItem.Status !== 'Shipped' || User.Role.valueOf() < 4">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal" (click)="UpdateSelectedShipmentPlanItem()">Actualizar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Outbound Unit Data Modal -->
+<div class="modal fade" id="OutboundUnitDataModal" data-bs-backdrop="static" data-bs-keyboard="false" data-bs-theme="dark" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Datos de la unidad de salida</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-12">
+            <label for="Container" class="form-label">Contenedor / Caja</label>
+            <input id="Container" type="text" class="form-control form-control-sm w-100" [(ngModel)]="Container">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal" (click)="DeliverMaterial()">Actualizar</button>
+      </div>
+    </div>
+  </div>
+</div>

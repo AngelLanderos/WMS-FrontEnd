@@ -1,0 +1,103 @@
+*:not(button,i){
+  color: whitesmoke;
+}
+
+h6{
+  text-align: center;
+}
+
+i{
+  font-size: small;
+}
+
+#GoBack{
+  background-color: #334155;
+  color: #E5E7EB;
+  border-color: #475569;
+}
+
+#GoBack:hover{
+  background-color: #3F4E6B;
+}
+
+#GoBack:active{
+  background-color: #2B364F;
+}
+
+#Settings{
+  background-color: #334155;
+  color: #F9FAFB;
+  border-color: #64748B;
+}
+
+#Settings:hover{
+  background-color: #3F4E6B;
+}
+
+#Settings:active{
+  background-color: #2B364F;
+}
+
+label{
+  padding: 0;
+  margin: 0;
+  font-size: smaller;
+}
+
+th{
+  font-size: small;
+}
+
+select{
+  font-size: small;
+  text-align: start;
+}
+
+.btn-orange{
+  background-color: rgb(255, 243, 205);
+  border-color: rgb(255, 243, 205);
+  color: black;
+}
+
+#FinaleWeightUnit,#TareWeight{
+  pointer-events: none;
+}
+
+#Details:hover{
+  background-color: #0D6EFD;
+  border-color: #0D6EFD;
+}
+
+.input-group{
+  cursor: pointer;
+}
+
+#header{
+  font-size: small;
+}
+
+.my-pagination::ng-deep .ngx-pagination .current {
+  background-color: #2563EB;
+  color: #F9FAFB;
+  border-color: rgba(59, 130, 246, 0.4);
+  border-radius: 20%;
+}
+
+.my-pagination::ng-deep .ngx-pagination {
+  margin-bottom: 0;
+  padding: 0;
+  font-size: smaller;
+}
+
+.my-pagination::ng-deep .ngx-pagination :hover {
+  background-color: #3F4E6B;
+  border-radius: 20%;
+}
+
+/* .my-pagination:hover ::ng-deep .ngx-pagination {
+  color: rgb(13, 110, 253);
+} */
+
+/* .my-pagination ::ng-deep .ngx-pagination .current:hover{
+  color: rgb(13, 110, 253);
+} */

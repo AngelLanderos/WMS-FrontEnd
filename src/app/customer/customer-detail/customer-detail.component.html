@@ -1,0 +1,161 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row">
+    <div class="col-4 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Detalle de Cliente</h5>
+    </div>
+    <div class="col-4">
+      <h6></h6>
+    </div>
+    <div class="col-4 d-flex align-items-center justify-content-end">
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault" [(ngModel)]="EditCustomer" (change)="EnableFormtoEdit()" [disabled]="User.Role.valueOf()>6 && User.Role.valueOf() !== 8">
+        <label class="form-check-label" for="switchCheckDefault">Editar Cliente</label>
+      </div>
+    </div>
+  </div>
+  <form [formGroup]="UpdateCustomerForm">
+    <div class="row gx-1">
+      <div class="col-6">
+        <label for="ShortName" class="form-label">Nombre Corto Cliente</label>
+        <input id="ShortName" type="text" formControlName="ShortName" class="form-control form-control-sm w-100">
+      </div>
+      <div class="col-6">
+        <label for="FullName" class="form-label">Nombre Completo Cliente</label>
+        <input id="FullName" type="text" formControlName="FullName" class="form-control form-control-sm w-100">
+      </div>
+    </div>
+    <div class="row gx-1">
+      <div class="col-3">
+        <label for="LabelType" class="form-label">Tipo de Etiqueta</label>
+        <select name="LabelType" id="LabelType" formControlName="LabelType" class="form-select form-select-sm w-100">
+          <option value="-1" disabled>Seleccione una opción</option>
+          <option value="0">N/A</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+        </select>
+      </div>
+      <div class="col-3">
+        <label for="PickingListType" class="form-label">Tipo de Picking List</label>
+        <select name="PickingListType" id="PickingListType" formControlName="PickingType" class="form-select form-select-sm w-100">
+          <option value="-1" disabled>Seleccione una opción</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+        </select>
+      </div>
+      <div class="col-3">
+        <label for="Type" class="form-label">Tipo de Cliente</label>
+        <select name="Type" id="Type" formControlName="Type" class="form-select form-select-sm w-100">
+          <option value="">Seleccione una opción</option>
+          <option value="Warehouse">Almacén</option>
+          <option value="VMI">VMI</option>
+        </select>
+      </div>
+      <div class="col-3">
+        <label for="Type" class="form-label">Estatus de Cliente</label>
+        <select name="Type" id="Type" formControlName="Status" class="form-select form-select-sm w-100">
+          <option value="">Seleccione una opción</option>
+          <option value="true">Activo</option>
+          <option value="false">Inactivo</option>
+        </select>
+      </div>
+    </div>
+    <div class="row gx-1 mt-1">
+      <div class="col-12">
+        <button class="btn btn-sm btn-warning w-100"  data-bs-toggle="modal" data-bs-target="#AddWarehouseModal" (click)="GetAllWarehouses()" [hidden]="!EditCustomer">Añadir Almacén</button>
+      </div>
+    </div>
+    <div class="row gx-1 mt-1">
+      <div class="col-12">
+        <table class="table table-dark table-striped table-bordered mb-1">
+          <thead>
+            <tr id="header" class="text-center lh-1">
+              <th class="px-0 py-1">Almacenes</th>
+              <th class="px-0 py-1" [hidden]="!EditCustomer">Editar</th>
+              <th class="px-0 py-1" [hidden]="!EditCustomer">Eliminar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of WarehouseFromCustomer; track $index) {
+              <tr class="text-center lh-1">
+                <td class="px-0 py-2">{{item}}</td>
+                <td class="px-0 py-1" [hidden]="!EditCustomer">
+                  <button class="btn btn-sm btn-secondary m-0 py-0" data-bs-toggle="modal" data-bs-target="#InboundEditModal">
+                    <i class="bi bi-pencil-square"></i>
+                  </button>
+                </td>
+                <td class="px-0 py-1" [hidden]="!EditCustomer">
+                  <button class="btn btn-sm btn-danger m-0 py-0" (click)="RemoveWarehouseFromCustomer(item)">
+                    <i class="bi bi-trash-fill"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="row gx-1">
+      <div class="col-12">
+        <button class="btn btn-sm btn-success w-100" [disabled]="UpdateCustomerForm.invalid" [hidden]="!EditCustomer" (click)="SaveChanges()">Actualizar</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Inbound Edit Modal -->
+<div class="modal fade" id="InboundEditModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Almacenes Cliente {{UpdateCustomer.ShortName}}</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Inbound Edit Modal -->
+<div class="modal fade" id="AddWarehouseModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Añadir Almacén al Cliente {{UpdateCustomer.ShortName}}</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-12">
+            <select name="" id="" class="form-select form-select-sm w-100" [(ngModel)]="NewWarehouseToAdd">
+              <option value="" disabled>Seleccione una opción</option>
+              @for (item of AvailableWarehousesToAdd; track $index) {
+                <option value="{{item.Name}}">{{item.Name}}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal" [disabled]="NewWarehouseToAdd === ''" (click)="AddNewWarehouseToCustomer()">Añadir</button>
+      </div>
+    </div>
+  </div>
+</div>

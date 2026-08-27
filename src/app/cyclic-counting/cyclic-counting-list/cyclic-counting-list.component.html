@@ -1,0 +1,98 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Conteo Ciclico</h5>
+      <button type="button" class="btn btn-sm btn-secondary py-0 px-1 ms-2" data-bs-toggle="modal" data-bs-target="#SettingsModal"><i class="bi bi-gear-fill"></i></button>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages[0] = $event" previousLabel="" nextLabel="" id="Container" [hidden]="FilterOption !== '2'"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[1] = $event" previousLabel="" nextLabel="" id="OtherData" [hidden]="FilterOption === '2'"></pagination-controls>
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-funnel-fill"></i>
+          </span>
+          <select name="" id="InboundFilter" class="form-select form-select-sm" [(ngModel)]="FilterOption">
+            <option value="1">Fecha</option>
+            <option value="2">Contenedor</option>
+            <option value="3">SKU</option>
+            <option value="4">EAN</option>
+            <option value="5">N°. Parte</option>
+            <option value="6">Factura</option>
+            <option value="7">Lote</option>
+            <option value="8">N°. Serial</option>
+            <option value="9">Packing List</option>
+            <option value="10">Origen</option>
+            <option value="11">Destino</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <div class="col-12" [hidden]="Customer.ShortName === 'UNIPRES'">
+      <button type="button" class="btn btn-secondary btn-sm w-100" routerLink="/CyclicCounting/NewCyclicCounting">
+        Nuevo Conteo Ciclico
+      </button>
+    </div>
+  </div>
+  <div class="row gx-1 gy-1 mt-1">
+    <!-- @for (ODInbound of OtherDataInbounds | filter:busqueda | paginate: { id:'OtherData',itemsPerPage:12, currentPage: pages[1] }; track ODInbound) {
+      <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 col-xxl-2" [hidden]="FilterOption === '2'">
+        <div class="card">
+          <h5 class="card-header text-center">
+            {{FilterOption === '1' ? (ODInbound._id.Data | date :"dd/MM/yyyy":"UTC") : ODInbound._id.Data}}
+          </h5>
+          <div class="card-body">
+            <div class="row gx-1">
+              <div class="col-12">
+                <button id="Select" class="btn btn-sm btn-secondary w-100 m-0" (click)="GoToDetails(ODInbound._id.Data)">Detalles</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    } -->
+  
+    <!-- @for (CInbound of ContainerInbounds | filter:busqueda | paginate: { id:'Container',itemsPerPage:12, currentPage: pages[0] }; track CInbound) {
+      <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 col-xxl-2" [hidden]="FilterOption !== '2'">
+        <div class="card">
+          <h5 class="card-header text-center">
+            {{CInbound._id.Container}}
+          </h5>
+          <div class="card-body">
+            <div class="row gx-1">
+              <div class="col-12 mb-1">
+                <h6 class="card-subtitle text-center text-white">{{CInbound._id.InboundFolio}}</h6>
+              </div>
+              <div class="col-12 mb-1">
+                <h6 class="card-subtitle text-center text-white">{{CInbound._id.InboundDate | date: 'dd/MM/yyyy':'UTC'}}</h6>
+              </div>
+            </div>
+            <div class="row gx-1">
+              <div class="col-6">
+                <button id="Details" class="btn btn-sm btn-secondary w-100 m-0" (click)="GoToDetails(CInbound._id.InboundFolio)">Detalles</button>
+              </div>
+              <div class="col-6">
+                <button id="Continue" class="btn btn-sm btn-secondary w-100 m-0" (click)="GoToDetails(CInbound._id.InboundFolio)" [disabled]="User.Role.valueOf() > 10">Continuar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    } -->
+  </div>
+</div>

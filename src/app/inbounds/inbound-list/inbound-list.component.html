@@ -1,0 +1,248 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Recibos</h5>
+      <button id="Settings" type="button" class="btn btn-sm py-0 px-1 ms-2" data-bs-toggle="modal" data-bs-target="#SettingsModal"><i class="bi bi-gear-fill"></i></button>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-4 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages[0] = $event" previousLabel="" nextLabel="" id="Container" [hidden]="FilterOption !== '2'"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[1] = $event" previousLabel="" nextLabel="" id="OtherData" [hidden]="FilterOption === '2'"></pagination-controls>
+      </div>
+      <div class="col-8">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="6">6</option>
+            <option value="12">12</option>
+            <option value="18">18</option>
+            <option value="24">24</option>
+            <option value="30">30</option>
+            <option value="36">36</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-funnel-fill"></i>
+          </span>
+          <select name="" id="InboundFilter" class="form-select form-select-sm" [(ngModel)]="FilterOption" (change)="GetInboundsByCustomer()" [hidden]="MaterialOrProductsBand">
+            <option value="1">Fecha</option>
+            <option value="2">Contenedor</option>
+            <option value="3">SKU</option>
+            <option value="4">EAN</option>
+            <option value="5">N°. Parte</option>
+            <option value="6">Factura</option>
+            <option value="7">Lote</option>
+            <option value="8">N°. Serial</option>
+            <option value="9">Packing List</option>
+            <option value="10">Origen</option>
+            <option value="11">Destino</option>
+          </select>
+          <select name="" id="InboundFilter" class="form-select form-select-sm" [(ngModel)]="FilterOption" (change)="GetPackingMaterialsInboundsByCustomer()" [hidden]="PackagingMaterialBand">
+            <option value="1">Fecha</option>
+            <option value="2">Descripción</option>
+            <option value="3">Factura</option>
+            <option value="4">Orden de Compra</option>
+            <option value="5">Estatus</option>
+          </select>
+          <select name="" id="InboundFilter" class="form-select form-select-sm" [(ngModel)]="FilterOption" (change)="GetInboundsByCustomer()" [hidden]="EmptyEquipmentBand">
+            <option value="1">Fecha</option>
+            <option value="2">Contenedor</option>
+            <option value="3">SKU</option>
+            <option value="4">EAN</option>
+            <option value="5">N°. Parte</option>
+            <option value="6">Factura</option>
+            <option value="7">Lote</option>
+            <option value="8">N°. Serial</option>
+            <option value="9">Packing List</option>
+            <option value="10">Origen</option>
+            <option value="11">Destino</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <section [hidden]="MaterialOrProductsBand">
+    <div class="row gx-1 mt-1" [hidden]="Customer.ShortName === 'UNIPRES'">
+      <div class="col-6">
+        <button id="Add" type="button" class="btn btn-sm w-100" routerLink="/Inbound/NewInbound">
+          <i class="bi bi-plus-circle-fill"></i>
+          Registrar Nuevo Recibo de Material
+        </button>
+      </div>
+      <div class="col-6">
+        <button id="PrintLabels" type="button" class="btn btn-sm w-100" data-bs-toggle="modal" data-bs-target="#StartAndAndDatesForReportingModel">
+          <i class="bi bi-file-bar-graph-fill"></i>
+          Reporte de Recibo
+        </button>
+      </div>
+    </div>
+    <div class="row gx-1 gy-1 mt-1">
+      @for (ODInbound of OtherDataInbounds | filter:busqueda | paginate: { id:'OtherData',itemsPerPage:itemsPerPage, currentPage: pages[1] }; track ODInbound) {
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 col-xxl-2" [hidden]="FilterOption === '2'">
+          <div class="card">
+            <h5 class="card-header text-center">
+              {{FilterOption === '1' ? (ODInbound._id.Data | date :"dd/MM/yyyy":"UTC") : ODInbound._id.Data}}
+            </h5>
+            <div class="card-body">
+              <div class="row gx-1">
+                <div class="col-12">
+                  <button id="Select" class="btn btn-sm btn-secondary w-100 m-0" (click)="GoToDetails(ODInbound._id.Data,1)">Detalles <i class="bi bi-arrow-right"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    
+      @for (CInbound of ContainerInbounds | filter:busqueda | paginate: { id:'Container',itemsPerPage:itemsPerPage, currentPage: pages[0] }; track CInbound) {
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 col-xxl-2" [hidden]="FilterOption !== '2'">
+          <div class="card">
+            <h5 class="card-header text-center">
+              {{CInbound._id.Container}}
+            </h5>
+            <div class="card-body">
+              <div class="row gx-1">
+                <div class="col-12 mb-1">
+                  <h6 class="card-subtitle text-center text-white">{{CInbound._id.InboundFolio}}</h6>
+                </div>
+                <div class="col-12 mb-1">
+                  <h6 class="card-subtitle text-center text-white">{{CInbound._id.InboundDate | date: 'dd/MM/yyyy':'UTC'}}</h6>
+                </div>
+              </div>
+              <div class="row gx-1">
+                <div class="col-12">
+                  <button id="Select" class="btn btn-sm btn-secondary w-100 m-0" (click)="GoToDetails(CInbound._id.InboundFolio,1)">Detalles <i class="bi bi-arrow-right"></i></button>
+                </div>
+                <!-- <div class="col-6">
+                  <button id="Continue" class="btn btn-sm btn-secondary w-100 m-0" (click)="GoToContinue(CInbound._id.InboundFolio)" [disabled]="User.Role.valueOf() > 10  && VerifyEditDisponibility(CInbound._id.InboundDate)">Continuar <i class="bi bi-arrow-right-circle"></i></button>
+                </div> -->
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+  <section [hidden]="PackagingMaterialBand">
+    <div class="row gx-1 mt-1">
+      <div class="col-12">
+        <button id="Add" type="button" class="btn btn-sm w-100" routerLink="/Inbound/NewInboundOfPackagingMaterials">
+          <i class="bi bi-plus-circle-fill"></i>
+          Registrar Nuevo Recibo de Mat. de Empaque
+        </button>
+      </div>
+    </div>
+    <div class="row gx-1 gy-1 mt-1">
+      @for (ODInbound of OtherDataInbounds | filter:busqueda | paginate: { id:'OtherData',itemsPerPage:itemsPerPage, currentPage: pages[1] }; track ODInbound) {
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 col-xxl-2">
+          <div class="card">
+            <h5 class="card-header text-center" [ngStyle]="{'font-size':(FilterOption === '2' || FilterOption === '4') ? '1em': '20px'}">
+              {{FilterOption === '1' ? (ODInbound._id.Data | date :"dd/MM/yyyy":"UTC") : ODInbound._id.Data}}
+            </h5>
+            <div class="card-body">
+              <div class="row gx-1">
+                <div class="col-12">
+                  <button id="Select" class="btn btn-sm btn-secondary w-100 m-0" (click)="GoToDetails(ODInbound._id.Data,2)">Detalles <i class="bi bi-arrow-right"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+  <section [hidden]="EmptyEquipmentBand">
+    <div class="row gx-1 mt-1">
+      <div class="col-12">
+        <button id="Add" type="button" class="btn btn-sm w-100" routerLink="/Inbound/NewInboundOfEmptyEquipment">
+          <i class="bi bi-plus-circle-fill"></i>
+          Registrar Nuevo Recibo de Equipo Vacio
+        </button>
+      </div>
+    </div>
+  </section>
+  <!-- <div class="row gx-1 mt-1">
+    <div class="col-4" [hidden]="Customer.ShortName === 'UNIPRES'">
+      <button type="button" class="btn btn-secondary btn-sm w-100" routerLink="/Inbound/NewInbound">
+        Registrar Nuevo Recibo de Material
+      </button>
+    </div>
+    <div class="{{Customer.ShortName === 'UNIPRES' ? 'col-6' : 'col-4'}}">
+      <button type="button" class="btn btn-secondary btn-sm w-100" routerLink="/Inbound/NewInboundOfPackagingMaterials">
+        Registrar Nuevo Recibo de Mat. de Empaque
+      </button>
+    </div>
+    <div class="{{Customer.ShortName === 'UNIPRES' ? 'col-6' : 'col-4'}}">
+      <button type="button" class="btn btn-secondary btn-sm w-100" routerLink="/Inbound/NewInboundOfEmptyEquipment">
+        Registrar Nuevo Recibo de Equipo Vacio
+      </button>
+    </div>
+  </div> -->
+
+</div>
+
+<!-- Settings Modal -->
+<div class="modal fade" id="SettingsModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Configuración</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <label for="RegisterType" class="form-label">Tipo de Registro de Recibo</label>
+          <select name="RegisterType" id="RegisterType" class="form-select form-select-sm" [(ngModel)]="RegisterType" (change)="ChangeRegisterType()">
+            <option value="1">Materiales o Productos</option>
+            <option value="2" [disabled]="!PackagingMaterialCatalogBand">Materiales de Empaque</option>
+            <option value="3" [disabled]="!EmptyEquipmentCatalogBand">Equipo Vacio</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal">Actualizar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Settings Modal -->
+
+<!-- Start and End Dates for Reporting Modal -->
+<div class="modal fade" id="StartAndAndDatesForReportingModel" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true" data-bs-theme="dark">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Periodo de Consulta</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-6">
+            <label for="StartDate" class="form-label">Fecha Inicio</label>
+            <input id="StartDate" type="date" class="form-control form-control-sm w-100" [(ngModel)]="StartDateReport">
+          </div>
+          <div class="col-6">
+            <label for="EndDate" class="form-label">Fecha Termino</label>
+            <input id="EndDate" type="date" class="form-control form-control-sm w-100" [(ngModel)]="EndDateReport">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal" [disabled]="StartDateReport==='' && EndDateReport === '' ? true : false" (click)="GetInboundsRecordsForASpecificTimePeriod()"><i class="bi bi-download"></i> Descargar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Start and End Dates for Reporting Modal -->

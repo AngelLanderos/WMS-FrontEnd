@@ -1,0 +1,31 @@
+*:not(button){
+  color: whitesmoke;
+}
+
+#Select{
+  background-color: #2563EB;
+  color: #F9FAFB;
+  border-color: #3B82F6;
+}
+
+#Select:hover{
+  background-color: #3B82F6;
+}
+
+#Select:active{
+background-color: #1D4ED8;
+}
+
+#ChangeWarehouse{
+  background-color: #334155;
+  color: #E5E7EB;
+  border-color: #475569;
+}
+
+#ChangeWarehouse:hover{
+  background-color: #3F4E6B;
+}
+
+#ChangeWarehouse:active{
+  background-color: #2B364F;
+}

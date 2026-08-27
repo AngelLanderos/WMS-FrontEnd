@@ -1,0 +1,171 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Actualización Plan de Embarques</h5>
+      <button type="button" class="btn btn-sm btn-secondary py-0 px-1 ms-2" data-bs-toggle="modal" data-bs-target="#SettingsModal"><i class="bi bi-gear-fill"></i></button>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel=""></pagination-controls>
+        <!-- <pagination-controls class="my-pagination" (pageChange)="pages[1] = $event" previousLabel="" nextLabel="" id="Invoicing" [hidden]="InvoiceValidation"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[2] = $event" previousLabel="" nextLabel="" id="Receiving" [hidden]="ReceiptValidation"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[3] = $event" previousLabel="" nextLabel="" id="InvoicingUpdate" [hidden]="InvoiceUpodate"></pagination-controls> -->
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="InboundFilter" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row gx-1">
+    <div class="col-12">
+      <div class="input-group">
+        <span class="input-group-text px-2 py-0">
+          <i class="bi bi-funnel-fill"></i>
+        </span>
+        <select name="" id="" class="form-select form-select-sm" [(ngModel)]="FilterOption" (change)="SwitchBetweenFeatures()">
+          <option value="1">Validación de Empaque</option>
+          <option value="2">Inspección</option>
+          <option value="3">Cerrado de Rack</option>
+          <option value="4">Confirmación de Embarque</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <section [hidden]="PackingBand">
+    <div class="row gx-1 mt-1">
+      <div class="col-10">
+        <input type="text" class="form-control form-control-sm w-100" placeholder="BarCode RAN" [(ngModel)]="PackingRAN1" (change)="ShipmentPlanPackingValidation(InputPackingRAN1)" #InputPackingRAN1>
+      </div>
+      <div class="col-2">
+        <button class="btn btn-sm btn-primary w-100">Terminar Empaque</button>
+      </div>
+    </div>
+  </section>
+  <section [hidden]="InspectionBand">
+    <div class="row gx-1 mt-1">
+      <div class="col-5">
+        <input type="text" class="form-control form-control-sm w-100" placeholder="BarCode RAN" [(ngModel)]="InspectionRAN1" (change)="FocusInput(InputInspectionRAN2)" #InputInspectionRAN1>
+      </div>
+      <div class="col-5">
+        <input type="text" class="form-control form-control-sm w-100" placeholder="Confirmación BarCode RAN" [(ngModel)]="InspectionRAN2" #InputInspectionRAN2 (change)="ShipmentPlanInspectionValidation(InputInspectionRAN1)">
+      </div>
+      <div class="col-2">
+        <button class="btn btn-sm btn-primary w-100">Terminar Inspección</button>
+      </div>
+    </div>
+  </section>
+  <section [hidden]="ClosedBand">
+    <div class="row gx-1 mt-1">
+      <div class="col-5">
+        <input type="text" class="form-control form-control-sm w-100" placeholder="BarCode RAN" [(ngModel)]="ClosedRAN1" (change)="FocusInput(InputClosedRAN2)" #InputClosedRAN1>
+      </div>
+      <div class="col-5">
+        <input type="text" class="form-control form-control-sm w-100" placeholder="Confirmación BarCode RAN" [(ngModel)]="ClosedRAN2" #InputClosedRAN2 (change)="ShipmentPlanClosedValidation(InputClosedRAN1)">
+      </div>
+      <div class="col-2">
+        <button class="btn btn-sm btn-primary w-100">Terminar Cerrado</button>
+      </div>
+    </div>
+  </section>
+  <section [hidden]="ShippedBand">
+    <div class="row gx-1 mt-1">
+      <div class="col-5">
+        <input type="text" class="form-control form-control-sm w-100" placeholder="BarCode RAN" [(ngModel)]="ShippedRAN1" (change)="FocusInput(InputShippedRAN2)" #InputShippedRAN1>
+      </div>
+      <div class="col-5">
+        <input type="text" class="form-control form-control-sm w-100" placeholder="Confirmación BarCode RAN" [(ngModel)]="ShippedRAN2" #InputShippedRAN2 (change)="ShipmentPlanShippedValidation(InputShippedRAN1)">
+      </div>
+      <div class="col-2">
+        <button class="btn btn-sm btn-primary w-100" (click)="ShippedButton()">Terminar Embarque</button>
+      </div>
+    </div>
+  </section>
+  <div class="row gx-1 mt-1">
+    <div class="col-12">
+      <table class="table table-dark table-striped table-bordered">
+        <thead>
+          <tr class="text-center lh-1">
+            <th class="px-0 py-1">Fecha Entrega</th>
+            <th class="px-0 py-1">RAN</th>
+            <th class="px-0 py-1">N° Parte</th>
+            <th class="px-0 py-1">Descripción</th>
+            <th class="px-0 py-1">Factura</th>
+            <th class="px-0 py-1">Estatus</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (Ship of ShipmentPlanDetailByDay | filter:busqueda | paginate:{itemsPerPage:itemsPerPage, currentPage:pages}; track Ship) {
+            <tr class="text-center lh-1">
+              <td class="px-0">{{Ship.ScheduledDeliveryDate | date :"dd/MM/yyyy":"UTC"}}</td>
+              <td class="px-0">{{Ship.RAN}}</td>
+              <td class="px-0">{{Ship.PartNumber}}</td>
+              <td class="px-0">{{Ship.Description}}</td>
+              <td class="px-0">{{Ship.Invoice}}</td>
+              <td class="px-0 fw-bold" [ngStyle]="{'color': SetStatusColor(Ship.Status)}">{{SetStatusText(Ship.Status)}}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal fade" id="SettingsModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">{{ShowScheduledDeliveryDate}}</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-12">
+            <table class="table table-dark table-striped table-bordered">
+              <thead>
+                <tr class="text-center lh-1">
+                  <th class="px-0 py-1">N° de Parte</th>
+                  <th class="px-0 py-1">Cantidad de RANES</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of PartsNumbersOfShipmentPlanByDay; track $index) {
+                  <tr class="text-center lh-1">
+                    <td class="px-0">{{item._id}}</td>
+                    <td class="px-0">{{item.Total}}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,389 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 row gx-1">
+      <div class="col-6 d-flex align-items-center justify-content-start">
+        <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px2" (click)="GoBack()">
+          <i class="bi bi-arrow-left"></i>
+        </button>
+        <h5>Nuevo Conteo Ciclico</h5>
+      </div>
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel=""></pagination-controls>
+      </div>
+    </div>
+    <div class="col-2 d-flex align-items-center justify-content-center">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <form [formGroup]="NewCyclicCountingForm">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-funnel fill"></i>
+          </span>
+          <select name="" id="InboundFilter" class="form-select form-select-sm">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <label for="Date" class="form-label">F. Cicliclo</label>
+          </span>
+          <input type="date" id="Date" formControlName="CyclicCountingDate" class="form-control form-control-sm" readonly>
+          <span class="input-group-text px-2 py-0">
+            <label for="InboundFolio" class="form-label">F° Ciclico</label>
+          </span>
+          <input id="InboundFolio" type="text" formControlName="CyclicCountingFolio" class="form-control form-control-sm" readonly>
+        </div>
+      </form>
+    </div>
+  </div>
+  <section [hidden]="VariousItemsBand">
+    <form [formGroup]="NewCyclicCountingForm">
+      <div class="row mt-1 gx-1">
+        <div class="col-2">
+          <label for="Location" class="form-label">Ubicación</label>
+          <div class="input-group">
+            <span class="input-group-text m-0 p-0">
+              <button type="button" class="btn btn-sm m-0 py-0 px-2" data-bs-toggle="modal" data-bs-target="#FindLocationModal">
+                <i class="bi bi-search"></i>
+              </button>
+            </span>
+            <input id="PartNumber" type="text" formControlName="Location" class="form-control form-control-sm" readonly>
+          </div>
+        </div>
+        <div class="col-2">
+          <label for="PalletFolio" class="form-label">Pallet Folio</label>
+          <input id="PalletFolio" type="text" formControlName="PalletFolio" class="form-control form-control-sm w-100" (change)="GetInventoryByPalletFolio()">
+        </div>
+        <div class="col-2">
+          <label for="PartNumber" class="form-label">N° Parte</label>
+          <div class="input-group">
+            <span class="input-group-text m-0 p-0">
+              <button type="button" class="btn btn-sm m-0 py-0 px-2" data-bs-toggle="modal" data-bs-target="#FindPartModal" (click)="GetCatalogByCustomer(); $event.stopPropagation()" [disabled]="NewCyclicCountingForm.controls.PartNumber.disabled">
+                <i class="bi bi-search"></i>
+              </button>
+            </span>
+            <input id="PartNumber" type="text" formControlName="PartNumber" class="form-control form-control-sm" readonly>
+          </div>
+        </div>
+        <div class="col-1">
+          <label for="EAN" class="form-label">EAN</label>
+          <input id="EAN" type="text" formControlName="EAN" class="form-control form-control-sm w-100" (change)="GetItemFromCatalogByEAN()">
+        </div>
+        <div class="col-1">
+          <label for="SKU" class="form-label">SKU</label>
+          <input id="SKU" type="number" formControlName="SKU" class="form-control form-control-sm w-100" readonly>
+        </div>
+        <div class="col-4">
+          <label for="Description" class="form-label">Descripción</label>
+          <input id="Description" type="text" formControlName="Description" class="form-control form-control-sm w-100" readonly>
+        </div>
+      </div>
+      <div class="row gx-1">
+        <div class="col-1">
+          <label for="SNP" class="form-label">SNP</label>
+          <input id="SNP" type="number" formControlName="SNP" class="form-control form-control-sm w-100" readonly>
+        </div>
+        <div class="col-1">
+          <label for="InitWeight" class="form-label">Peso inicial</label>
+          <div class="input-group">
+            <select name="" id="InitWeightUnit" formControlName="InitWeightUnit" class="form-select form-select-sm input-group-text py-0 ps-1 pe-0 m-0">
+              <option value="kg" selected>Kg</option>
+              <option value="lb">Lb</option>
+              <option value="oz">oz</option>
+            </select>
+            <input id="InitWeight" type="text" formControlName="InitWeight" class="form-control form-control-sm">
+          </div>
+        </div>
+        <div class="col-1">
+          <label for="TareWeight" class="form-label">Peso tara</label>
+          <div class="input-group">
+            <input id="TareWeight" type="text" formControlName="TareWeight" class="form-control form-control-sm" readonly>
+            <span id="TareWeightUnit" class="input-group-text px-4 py-0 text-center">
+              {{NewCyclicCountingForm.value.FinalWeightUnit}}
+            </span>
+          </div>
+        </div>
+        <div class="col-1">
+          <label for="FinalWeight" class="form-label">Peso final</label>
+          <div class="input-group">
+            <select name="" id="FinaleWeightUnit" formControlName="FinalWeightUnit" class="form-select form-select-sm input-group-text py-0 ps-1 pe-0 m-0">
+              <option value="kg" selected>Kg</option>
+              <option value="lb">Lb</option>
+              <option value="oz">oz</option>
+            </select>
+            <input id="FinalWeight" type="text" formControlName="FinalWeight" class="form-control form-control-sm" readonly>
+          </div>
+        </div>
+        <div class="col-1">
+          <label for="Load" class="form-label">Load</label>
+          <input id="Load" type="text" formControlName="Load" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="SlitWidth" class="form-label">Ancho</label>
+          <div class="input-group">
+            <input id="SlitWidth" type="text" formControlName="SlitWidth" class="form-control form-control-sm" readonly>
+            <span id="TareWeightUnit" class="input-group-text px-4 py-0 text-center">
+              {{NewCyclicCountingForm.value.SlitWidthUnit}}
+            </span>
+          </div>
+        </div>
+        <div class="col-1">
+          <label for="Grade" class="form-label">Grade</label>
+          <input id="Grade" type="text" formControlName="Grade" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="JOB" class="form-label">JOB</label>
+          <input id="JOB" type="text" formControlName="JOB" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-4">
+          <label for="CDN" class="form-label">Pedimento</label>
+          <input id="CDN" type="text" formControlName="CDN" class="form-control form-control-sm w-100">
+        </div>
+      </div>
+      <div class="row gx-1">
+        <div class="col-1">
+          <label for="ManufactureDate" class="form-label">Producción</label>
+          <input id="ManufactureDate" type="date" formControlName="ManufactureDate" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="ExpirationDate" class="form-label">Expiración</label>
+          <input id="ExpirationDate" type="date" formControlName="ExpirationDate" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="Lot" class="form-label">Lote</label>
+          <input id="Lot" type="text" formControlName="Lot" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="Invoice" class="form-label">Factura</label>
+          <input id="Invoice" type="text" formControlName="Invoice" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="PackingList" class="form-label">Packing List</label>
+          <input id="PackingList" type="text" formControlName="PackingList" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="SerialNumber" class="form-label">N° Serial</label>
+          <input id="SerialNumber" type="text" formControlName="SerialNumber" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="Origin" class="form-label">Origen</label>
+          <input id="Origin" type="text" formControlName="Origin" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="Destination" class="form-label">Destino</label>
+          <input id="Destination" type="text" formControlName="Destination" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="PurchaseOrder" class="form-label">Orden Compra</label>
+          <input id="PurchaseOrder" type="text" formControlName="PurchaseOrder" class="form-control form-control-sm w-100">
+        </div>
+        <div class="col-1">
+          <label for="BoxesQuantity" class="form-label">Cajas</label>
+          <input id="BoxesQuantity" type="number" formControlName="BoxesQuantity" class="form-control form-control-sm w-100" (change)="UpdateTotalParts()">
+        </div>
+        <div class="col-1">
+          <label for="PartsQuantity" class="form-label">Piezas</label>
+          <input id="PartsQuantity" type="number" formControlName="PartsQuantity" class="form-control form-control-sm w-100" (change)="UpdateTotalParts()">
+        </div>
+        <div class="col-1">
+          <label for="TotalQuantity" class="form-label">Total</label>
+          <input id="TotalQuantity" type="number" formControlName="TotalQuantity" class="form-control form-control-sm w-100" readonly>
+        </div>
+      </div>
+    </form>
+    <div class="row mt-1 gx-1">
+      <div class="col-6">
+        <button class="btn btn-sm btn-warning w-100" [disabled]="NewCyclicCountingForm.invalid" (click)="AddToCounting()"><i class="bi bi-node-plus-fill"></i> Agregar al Conteo</button>
+      </div>
+      <div class="col-6">
+        <button class="btn btn-sm btn-success w-100"><i class="bi bi-bookmark-check-fill" (click)="EndCyclicCounting()"></i> Terminar Conteo</button>
+      </div>
+    </div>
+    <div class="row mt-1 gx-1">
+      <div class="col-12">
+        <table class="table table-dark table-striped table-bordered">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1">Ubicación</th>
+              <th class="px-0 py-1">Pallet Folio</th>
+              <th class="px-0 py-1">Serial</th>
+              <th class="px-0 py-1">Peso Neto</th>
+              <th class="px-0 py-1">N° Parte</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of NewCyclicCounting | paginate: { itemsPerPage:itemsPerPage, currentPage: pages }; track $index) {
+              <tr class="text-center lh-1">
+                <td class="px-0 py-1">{{item.Location}}</td>
+                <td class="px-0 py-1">{{item.PalletFolio}}</td>
+                <td class="px-0 py-1">{{item.SerialNumber}}</td>
+                <td class="px-0 py-1">{{item.FinalWeight}} {{item.FinalWeightUnit}}</td>
+                <td class="px-0 py-1">{{item.PartNumber}}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section [hidden]="!VariousItemsBand">
+    <div class="row gx-1">
+      <div class="col-12">
+        <table class="table table-dark table-striped table-bordered">
+          <thead>
+            <tr class="text-center lh-1">
+              <th class="px-0 py-1"></th>
+              <th class="px-0 py-1"></th>
+              <th class="px-0 py-1"></th>
+              <th class="px-0 py-1"></th>
+              <th class="px-0 py-1"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="text-center lh-1">
+              <td class="px-0 py-2"></td>
+              <td class="px-0 py-2"></td>
+              <td class="px-0 py-2"></td>
+              <td class="px-0 py-2"></td>
+              <td class="px-0 py-1"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Find Part Modal -->
+<div class="modal fade" id="FindPartModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header py-1">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Buscar Item</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-6">
+            <div class="input-group">
+              <span class="input-group-text  m-0 px-1 py-0">
+                <label for="Search" class="form-label">Buscador</label>
+              </span>
+              <input id="Search" type="text" class="form-control form-control-sm" [(ngModel)]="Partsbusqueda">
+            </div>
+          </div>
+          <div class="col-6 text-center">
+            <pagination-controls class="my-pagination" (pageChange)="Partspages = $event" previousLabel="" nextLabel="" id="MaterialsOrProductsModal"></pagination-controls>
+          </div>
+        </div>
+        <div class="row gx-1 mt-1">
+          <div class="col-12">
+            <table class="table table-dark table-striped table-bordered">
+              <thead>
+                <tr id="header" class="text-center lh-1">
+                  <th class="px-0 py-1">ID</th>
+                  <th class="px-0 py-1">SKU</th>
+                  <th class="px-0 py-1">EAN</th>
+                  <th class="px-0 py-1">N°. Parte</th>
+                  <th class="px-0 py-1">Equivalente</th>
+                  <th class="px-0 py-1">Descripción</th>
+                  <th class="px-0 py-1">SNP</th>
+                  <th class="px-0 py-1">Seleccionar</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (Ite of Items | filter:Partsbusqueda | paginate: { id:'MaterialsOrProductsModal',itemsPerPage:10, currentPage: Partspages }; track Ite) {
+                  <tr class="text-center lh-1">
+                    <td class="px-0">{{Ite.Code}}</td>
+                    <td class="px-0">{{Ite.SKU}}</td>
+                    <td class="px-0">{{Ite.EAN}}</td>
+                    <td class="px-0">{{Ite.PartNumber}}</td>
+                    <td class="px-0">{{Ite.Equivalent}}</td>
+                    <td id="header" class="px-0">{{Ite.Description}}</td>
+                    <td class="px-0">{{Ite.SNP}}</td>
+                    <td class="px-0">
+                      <button id="Details" class="btn btn-sm btn-secondary m-0 py-0" data-bs-dismiss="modal" (click)="SetPartNumber(Ite)">
+                        <i class="bi bi-check2-circle"></i>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer py-1">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Find Location Modal -->
+<div class="modal fade" id="FindLocationModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header py-1">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Buscar Ubicación</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <div class="col-6">
+            <div class="input-group">
+              <span class="input-group-text  m-0 px-1 py-0">
+                <label for="Search" class="form-label">Buscador</label>
+              </span>
+              <input id="Search" type="text" class="form-control form-control-sm" [(ngModel)]="Locationsbusqueda">
+            </div>
+          </div>
+          <div class="col-6 text-center">
+            <pagination-controls class="my-pagination" (pageChange)="Locationspages = $event" previousLabel="" nextLabel="" id="LocationsModal"></pagination-controls>
+          </div>
+        </div>
+        <div class="row gx-1 mt-1">
+          <div class="col-12">
+            <table class="table table-dark table-striped table-bordered">
+              <thead>
+                <tr id="header" class="text-center lh-1">
+                  <th class="px-0 py-1">Ubicación</th>
+                  <th class="px-0 py-1">Seleccionar</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="text-center lh-1">
+                  <td class="px-0 py-2">{{Customer.ShortName}}</td>
+                  <td class="px-0 py-1">
+                    <button id="Details" class="btn btn-sm btn-secondary m-0 py-0" data-bs-dismiss="modal" (click)="SetLocation({Name:Customer.ShortName,Type:'',Min:0,Max:0,MinBand:false,MaxBand:false,Customer:Customer.ShortName,Warehouse:WarehouseName,Zone:'',Category:''})">
+                      <i class="bi bi-check2-circle"></i>
+                    </button>
+                  </td>
+                </tr>
+                @for (item of Locations | filter:Locationsbusqueda | paginate: { id:'LocationsModal',itemsPerPage:10, currentPage: Locationspages }; track $index) {
+                  <tr class="text-center lh-1">
+                    <td class="px-0 py-2">{{item.Name}}</td>
+                    <td class="px-0 py-1">
+                      <button id="Details" class="btn btn-sm btn-secondary m-0 py-0" data-bs-dismiss="modal" (click)="SetLocation(item)">
+                        <i class="bi bi-check2-circle"></i>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer py-1">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Find Location Modal -->

@@ -1,0 +1,274 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row gx-1">
+    <div class="col-5 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Plan de Embarques</h5>
+      <button id="Settings" type="button" class="btn btn-sm btn-secondary py-0 px-1 ms-2" data-bs-toggle="modal" data-bs-target="#SettingsModal"><i class="bi bi-gear-fill"></i></button>
+    </div>
+    <div class="col-2">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-5 row gx-1">
+      <div class="col-6 text-center">
+        <pagination-controls class="my-pagination" (pageChange)="pages[0] = $event" previousLabel="" nextLabel="" id="ScheduledDeliveryDate" [hidden]="ShipingDatesBand || Customer.ShortName !== 'UNIPRES'"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[1] = $event" previousLabel="" nextLabel="" id="Invoicing" [hidden]="InvoiceValidation"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[2] = $event" previousLabel="" nextLabel="" id="Receiving" [hidden]="ReceiptValidation"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[3] = $event" previousLabel="" nextLabel="" id="InvoicingUpdate" [hidden]="InvoiceUpodate"></pagination-controls>
+        <pagination-controls class="my-pagination" (pageChange)="pages[4] = $event" previousLabel="" nextLabel="" id="ShipFolio" [hidden]="Customer.ShortName === 'UNIPRES'"></pagination-controls>
+      </div>
+      <div class="col-6">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-list-nested"></i>
+          </span>
+          <select name="" id="InboundFilter" class="form-select form-select-sm" [(ngModel)]="itemsPerPage">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30">30</option>
+          </select>
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input id="BrowserFilter" type="text" class="form-control form-control-sm" [(ngModel)]="busqueda">
+        </div>
+      </div>
+    </div>
+  </div>
+  <section [hidden]="Customer.ShortName !== 'UNIPRES'">
+    <div class="row gx-1 mt-1">
+      <div class="{{(User.Role.valueOf() > 6 && User.Role.valueOf() !== 12) ? 'col-12':'col-6'}}">
+        <div class="input-group">
+          <span class="input-group-text px-2 py-0">
+            <i class="bi bi-funnel-fill"></i>
+          </span>
+          <select name="" id="InboundFilter" class="form-select form-select-sm" [(ngModel)]="FilterOption" (change)="SwitchBetweenFeatures()">
+            <option value="1">Fechas de Embarque</option>
+            <option value="2">Validación de Facturas</option>
+            <option value="3">Recibo de Material</option>
+            <option value="4">Actualización de Factura</option>
+          </select>
+        </div>
+      </div>
+      <div class="col-6" [hidden]="User.Role.valueOf() > 6 && User.Role.valueOf() !== 8 && User.Role.valueOf() !== 12">
+        <button class="btn btn-sm btn-success w-100" routerLink="/ShipmentPlan/NewShipmentPlan">Registrar Nuevo Plan de Embarque</button>
+      </div>
+    </div>
+    <section [hidden]="ShipingDatesBand">
+      <div class="row gx-1 mt-1">
+        <div class="col-12">
+          <table class="table table-dark table-striped table-bordered">
+            <thead>
+              <tr class="text-center lh-1">
+                <th class="p-1 pb-3" rowspan="2">Fecha Embarque</th>
+                <th class="p-1 pb-3" rowspan="2">WK</th>
+                <th class="p-1" colspan="8">Ranes</th>
+                <th class="p-1 pb-3" rowspan="2">Actualizar</th>
+                <th class="p-1 pb-3" rowspan="2">Detalles</th>
+              </tr>
+              <tr class="text-center lh-1">
+                <th class="p-1">Total</th>
+                <th class="p-1" [ngStyle]="{'color': 'orange' }">Pendientes</th>
+                <th class="p-1" [ngStyle]="{'color': 'lightblue'}">Facturados</th>
+                <th class="p-1" [ngStyle]="{'color': 'rgb(230,15,130)'}">Recibidos</th>
+                <th class="p-1" [ngStyle]="{'color': 'mediumpurple'}">Empacados</th>
+                <th class="p-1" [ngStyle]="{'color': 'royalblue'}">Inspeccionados</th>
+                <th class="p-1" [ngStyle]="{'color': 'tomato'}">Cerrados</th>
+                <th class="p-1" [ngStyle]="{'color': 'green'}">Embarcados</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (Ship of ShipmentPlan | filter:busqueda | paginate: {id:'ScheduledDeliveryDate', itemsPerPage: itemsPerPage, currentPage: pages[0] }; track Ship) {
+                <tr class="text-center lh-base Bolder">
+                  <td class="p-1 m-0">{{Ship._id.ScheduledDeliveryDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                  <td class="p-1 m-0">{{Ship._id.Week}}</td>
+                  <td class="p-1 m-0">{{Ship.TotalRanes}}</td>
+                  <td class="p-1 m-0">{{Ship.Pending}}</td>
+                  <td class="p-1 m-0">{{Ship.Invoiced}}</td>
+                  <td class="p-1 m-0">{{Ship.Received}}</td>
+                  <td class="p-1 m-0">{{Ship.Packing}}</td>
+                  <td class="p-1 m-0">{{Ship.Inspected}}</td>
+                  <td class="p-1 m-0">{{Ship.Closed}}</td>
+                  <td class="p-1 m-0">{{Ship.Shipped}}</td>
+                  <td class="p-1 m-0">
+                    <button class="btn btn-sm btn-warning mx-0 my-0 py-0" (click)="GoToUpdates(Ship._id.ScheduledDeliveryDate)"><i class="bi bi-pencil-square"></i></button>
+                  </td>
+                  <td class="p-1 m-0">
+                    <button class="btn btn-sm btn-primary mx-0 my-0 py-0" (click)="GoToDetails(Ship._id.ScheduledDeliveryDate,Ship._id.ShipmentFolio,Ship._id.ShipmentName,false)"><i class="bi bi-list-ul"></i></button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section [hidden]="InvoiceValidation">
+      <div class="row gx-1 mt-1">
+        <div class="col-12">
+          <input type="text" class="form-control form-control-sm w-100" placeholder="QR de Factura de Recibo" [(ngModel)]="OriginalQRValue" (change)="ReadQRCodeOnReceiptInvoice(ReceiptInvoiceQR)" #ReceiptInvoiceQR>
+        </div>
+      </div>
+      <div class="row gx-1 mt-1" [hidden]="QRReaderResult.length<1">
+        <div class="col-12">
+          <table class="table table-dark table-striped table-bordered">
+            <thead>
+              <tr class="text-center lh-1">
+                <th class="px-0 py-1">Fecha Entrega</th>
+                <th class="px-0 py-1">RAN</th>
+                <th class="px-0 py-1">N° Parte</th>
+                <th class="px-0 py-1">Descripción</th>
+                <th class="px-0 py-1">Factura</th>
+                <th class="px-0 py-1">Estatus</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (QRRead of QRReaderResult | filter:busqueda | paginate: {id:'Invoicing', itemsPerPage: itemsPerPage, currentPage: pages[1] } ; track QRRead) {
+                <tr class="text-center lh-1">
+                  <td class="px-0">{{QRRead.ScheduledDeliveryDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                  <td class="px-0">{{QRRead.RAN}}</td>
+                  <td class="px-0">{{QRRead.PartNumber}}</td>
+                  <td class="px-0">{{QRRead.Description}}</td>
+                  <td class="px-0">{{QRRead.Invoice}}</td>
+                  <td class="px-0 fw-bold" [ngStyle]="{'color': SetStatusColor(QRRead.Status)}">{{SetStatusText(QRRead.Status)}}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section [hidden]="ReceiptValidation">
+      <div class="row gx-1 mt-1">
+        <div class="col-10">
+          <input type="text" class="form-control form-control-sm w-100" placeholder="BarCode Etiqueta RAN" [(ngModel)]="RANLabelBarCodeValue" (change)="ReadBarCodeForRANLabel(BarCodeRANLabel)" #BarCodeRANLabel>
+        </div>
+        <div class="col-2">
+          <button class="btn btn-sm btn-primary w-100" (click)="SaveReceivedRanes()">Terminar Recibo</button>
+        </div>
+      </div>
+      <div class="row gx-1 mt-1" [hidden]="BarCodeRANLabelResult.length<1">
+        <div class="col-12">
+          <table class="table table-dark table-striped table-bordered">
+            <thead>
+              <tr class="text-center lh-1">
+                <th class="px-0 py-1">Fecha Entrega</th>
+                <th class="px-0 py-1">RAN</th>
+                <th class="px-0 py-1">N° Parte</th>
+                <th class="px-0 py-1">Descripción</th>
+                <th class="px-0 py-1">Factura</th>
+                <th class="px-0 py-1">Estatus</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (BarCodeRan of BarCodeRANLabelResult | filter:busqueda | paginate: {id:'Receiving', itemsPerPage: itemsPerPage, currentPage: pages[2] } ; track BarCodeRan) {
+                <tr class="text-center lh-1">
+                  <td class="px-0">{{BarCodeRan.ScheduledDeliveryDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                  <td class="px-0">{{BarCodeRan.RAN}}</td>
+                  <td class="px-0">{{BarCodeRan.PartNumber}}</td>
+                  <td class="px-0">{{BarCodeRan.Description}}</td>
+                  <td class="px-0">{{BarCodeRan.Invoice}}</td>
+                  <td class="px-0 fw-bold" [ngStyle]="{'color': SetStatusColor(BarCodeRan.Status)}">{{SetStatusText(BarCodeRan.Status)}}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section [hidden]="InvoiceUpodate">
+      <div class="row gx-1 mt-1">
+        <div class="col-12">
+          <input type="text" class="form-control form-control-sm w-100" placeholder="QR de Nueva Factura de Material" [(ngModel)]="NewQRValue" (change)="UpdateInvoiceValue(NewInvoice)" #NewInvoice>
+        </div>
+      </div>
+      <div class="row gx-1 mt-1" [hidden]="NewInvoiceResult.length<1">
+        <div class="col-12">
+          <table class="table table-dark table-striped table-bordered">
+            <thead>
+              <tr class="text-center lh-1">
+                <th class="px-0 py-1">Fecha Entrega</th>
+                <th class="px-0 py-1">RAN</th>
+                <th class="px-0 py-1">N° Parte</th>
+                <th class="px-0 py-1">Descripción</th>
+                <th class="px-0 py-1">Factura Ant.</th>
+                <th class="px-0 py-1">Factura Nueva</th>
+                <th class="px-0 py-1">Estatus</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (QRRead of NewInvoiceResult | filter:busqueda | paginate: {id:'Invoicing', itemsPerPage: itemsPerPage, currentPage: pages[3] } ; track QRRead) {
+                <tr class="text-center lh-1">
+                  <td class="px-0">{{QRRead.ScheduledDeliveryDate | date :"dd/MM/yyyy":"UTC"}}</td>
+                  <td class="px-0">{{QRRead.RAN}}</td>
+                  <td class="px-0">{{QRRead.PartNumber}}</td>
+                  <td class="px-0">{{QRRead.Description}}</td>
+                  <td class="px-0">{{QRRead.OldInvoice}}</td>
+                  <td class="px-0">{{QRRead.NewInvoice}}</td>
+                  <td class="px-0 fw-bold" [ngStyle]="{'color': SetStatusColor(QRRead.Status)}">{{SetStatusText(QRRead.Status)}}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </section>
+  <section [hidden]="Customer.ShortName === 'UNIPRES'">
+    <div class="row gx-1 gy-1 mt-1">
+      @for (ShipFolio of ShipmentPlanByFolio | filter:busqueda | paginate: { id:'ShipFolio',itemsPerPage:itemsPerPage, currentPage: pages[4] }; track ShipFolio) {
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 col-xxl-2">
+          <div class="card">
+            <h5 class="card-header text-center">
+              {{ShipFolio._id.ShipmentName}}
+            </h5>
+            <div class="card-body">
+              <div class="row gx-1">
+                <div class="col-12 mb-1">
+                  <h6 class="card-subtitle text-center text-white">{{ShipFolio._id.ShipmentFolio}}</h6>
+                </div>
+                <div class="col-12 mb-1">
+                  <h6 class="card-subtitle text-center text-white">Entregar el: {{ShipFolio._id.ScheduledDeliveryDate | date :"dd/MM/yyyy":"UTC"}}</h6>
+                </div>
+                <div class="col-12">
+                  <button id="Select" class="btn btn-sm btn-secondary w-100 m-0" (click)="GoToDetails(ShipFolio._id.ScheduledDeliveryDate,ShipFolio._id.ShipmentFolio,ShipFolio._id.ShipmentName,true)">Detalles <i class="bi bi-arrow-right"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal fade" id="SettingsModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="false" data-bs-theme="dark">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Configuración</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row gx-1">
+          <label for="RegisterType" class="form-label">Tipo de Registro de Recibo</label>
+          <select name="RegisterType" id="RegisterType" class="form-select form-select-sm">
+            <option value="1">Materiales o Productos</option>
+            <option value="2">Materiales de Empaque</option>
+            <option value="3">Equipo Vacio</option>
+
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal">Actualizar</button>
+      </div>
+    </div>
+  </div>
+</div>

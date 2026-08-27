@@ -1,0 +1,55 @@
+<app-nav-bar></app-nav-bar>
+<div class="container-fluid" data-bs-theme="dark">
+  <div class="row">
+    <div class="col-4 d-flex align-items-center justify-content-start">
+      <button id="GoBack" class="btn btn-sm btn-secondary me-2 py-0 px-2" (click)="GoBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <h5>Catálogos</h5>
+    </div>
+    <div class="col-4">
+      <h6>{{Customer.ShortName}}</h6>
+    </div>
+    <div class="col-4"></div>
+  </div>
+  <div class="row gx-1 mt-1">
+    <div class="col-12">
+      <button id="Add" class="btn btn-sm btn-secondary w-100" routerLink="/Catalog/NewCatalog" [hidden]="User.Role.valueOf() > 6 && User.Role.valueOf() !== 8"><i class="bi bi-plus-circle-fill"></i> Crear Nuevo Catálogo</button>
+    </div>
+  </div>
+  <div class="row mt-1 g-2">
+    <div class="col-3">
+      <div class="card">
+        <h5 class="card-header text-center">Materiales o Productos</h5>
+        <div class="card-body">
+          <button id="Select" class="btn btn-sm btn-secondary w-100" (click)="GoToDetails(1)">Detalles <i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="col-3">
+      <div class="card">
+        <h5 class="card-header text-center">Materiales de Empaque</h5>
+        <div class="card-body">
+          <button id="Select" class="btn btn-sm btn-secondary w-100" (click)="GoToDetails(2)">Detalles <i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="col-3">
+      <div class="card">
+        <h5 class="card-header text-center">Equipo Vacio</h5>
+        <div class="card-body">
+          <button id="Select" class="btn btn-sm btn-secondary w-100" (click)="GoToDetails(3)">Detalles <i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="col-3">
+      <div class="card">
+        <h5 class="card-header text-center">Ubicaciones</h5>
+        <div class="card-body">
+          <button id="Select" class="btn btn-sm btn-secondary w-100" (click)="GoToDetails(4)">Detalles <i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

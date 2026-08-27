@@ -1,0 +1,23 @@
+*:not(button){
+  color: whitesmoke;
+}
+
+input[type=text]{
+  text-transform: uppercase;
+}
+
+label{
+  padding: 0;
+  margin: 0;
+  font-size: smaller;
+}
+
+#Add:hover{
+  background-color: rgb(13, 110, 253);
+  border-color: rgb(13, 110, 253);
+}
+
+#Save:hover{
+  background-color: rgb(25, 135, 84);
+  border-color: rgb(25, 135, 84);
+}

@@ -1,0 +1,75 @@
+*:not(button){
+  color: whitesmoke;
+}
+
+h6{
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+
+#RequirementName{
+  color: #0DCAF0;
+}
+
+label{
+  padding: 0;
+  margin: 0;
+  font-size: smaller;
+}
+
+.smallText{
+  font-size: smaller;
+}
+
+#GoBack{
+  background-color: #334155;
+  color: #E5E7EB;
+  border-color: #475569;
+}
+
+#GoBack:hover{
+  background-color: #3F4E6B;
+}
+
+#GoBack:active{
+  background-color: #2B364F;
+}
+
+#Select{
+  background-color: #2563EB;
+  color: #F9FAFB;
+  border-color: #3B82F6;
+}
+
+#Select:hover{
+  background-color: #3B82F6;
+}
+
+#Select:active{
+  background-color: #1D4ED8;
+}
+
+#Undo{
+  background-color: #1E293B;
+  color: #E5E7EB;
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.my-pagination::ng-deep .ngx-pagination .current {
+  background-color: #2563EB;
+  color: #F9FAFB;
+  border-color: rgba(59, 130, 246, 0.4);
+  border-radius: 20%;
+}
+
+.my-pagination::ng-deep .ngx-pagination {
+  margin-bottom: 0;
+  padding: 0;
+  font-size: smaller;
+}
+
+.my-pagination::ng-deep .ngx-pagination :hover{
+  background-color: #3F4E6B;
+  border-radius: 20%;
+}
